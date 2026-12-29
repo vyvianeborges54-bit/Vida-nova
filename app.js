@@ -137,30 +137,6 @@
   }
 
 
-  function profileStorageKey(){return "vida-nova-profile-"+(currentUser?.id||"guest");}
-  function loadProfileSettings(){
-    let data={};try{data=JSON.parse(localStorage.getItem(profileStorageKey())||"{}");}catch(_){}
-    const form=$("#profile-settings-form");if(!form)return;
-    Object.entries(data).forEach(([key,value])=>{const field=form.elements.namedItem(key);if(field){if(field.type==="checkbox")field.checked=!!value;else field.value=value;}});
-    const preview=$("#profile-avatar-preview");if(preview)preview.innerHTML=($("#avatar-face")?.innerHTML)||avatarSvg("girl1");
-  }
-  $("#open-avatar-picker")?.addEventListener("click",()=>{$("#avatar-picker")?.classList.remove("hidden");$("#avatar-button")?.scrollIntoView({behavior:"smooth",block:"center"});});
-  $("#profile-settings-form")?.addEventListener("submit",async event=>{
-    event.preventDefault();const form=event.currentTarget,values=Object.fromEntries(new FormData(form).entries());values.reminderEnabled=form.elements.reminderEnabled.checked;
-    try{localStorage.setItem(profileStorageKey(),JSON.stringify(values));}catch(_){return toast("Não foi possível salvar neste aparelho.");}
-    const status=$("#profile-settings-status");if(status)status.textContent="Preferências salvas neste aparelho.";
-    if(values.reminderEnabled&&"Notification" in window&&Notification.permission==="default"){try{const permission=await Notification.requestPermission();if(permission!=="granted"&&status)status.textContent="Metas salvas. Permita notificações no navegador para receber avisos.";}catch(_){}}
-    toast("Suas preferências foram salvas!");
-  });
-  function checkProfileReminder(){
-    if(!currentUser||!("Notification" in window)||Notification.permission!=="granted")return;
-    let pref={};try{pref=JSON.parse(localStorage.getItem(profileStorageKey())||"{}");}catch(_){}
-    if(!pref.reminderEnabled||!pref.reminderTime)return;
-    const now=new Date(),key=now.toLocaleDateString("en-CA"),time=now.toTimeString().slice(0,5);
-    if(time===pref.reminderTime&&localStorage.getItem(profileStorageKey()+"-last")!==key){new Notification("Vida Nova",{body:"Um tempinho para cuidar de você? Confira suas metas de hoje. ✨"});localStorage.setItem(profileStorageKey()+"-last",key);}
-  }
-  setInterval(checkProfileReminder,30000);
-
   $(".tab").forEach(btn => btn.addEventListener("click", () => showView(btn.dataset.view)));
   $$("[data-go]").forEach(btn => btn.addEventListener("click", () => showView(btn.dataset.go)));
   function showView(name) {
@@ -168,7 +144,6 @@
     $("#view-" + name).classList.remove("hidden");
     $$(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === name));
     if (name === "history") renderHistory();
-    if (name === "profile") loadProfileSettings();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 

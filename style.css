@@ -311,3 +311,43 @@ button:focus-visible,.tab:focus-visible{outline:3px solid rgba(139,107,80,.35);o
 
 .record-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
 .record-actions button{min-height:40px}
+
+
+/* Navegacao inferior: evitar corte em tablets e celulares */
+@media(max-width:900px){
+  main{padding-bottom:calc(120px + env(safe-area-inset-bottom, 0px))}
+  .app-navigation{
+    position:fixed;
+    left:12px;
+    right:12px;
+    bottom:calc(12px + env(safe-area-inset-bottom, 0px));
+    transform:none;
+    width:auto;
+    max-width:760px;
+    margin:0 auto;
+    min-height:76px;
+    height:auto;
+    padding:8px 7px;
+    display:flex;
+    align-items:stretch;
+    gap:4px;
+    overflow:visible;
+    box-sizing:border-box;
+  }
+  .app-navigation .tab{
+    flex:1 1 0;
+    min-width:0;
+    min-height:58px;
+    padding:7px 2px;
+    gap:5px;
+    justify-content:center;
+    white-space:normal;
+    line-height:1.15;
+    font-size:clamp(.58rem, 1.5vw, .72rem);
+  }
+  .app-navigation .nav-icon{font-size:1.2rem;line-height:1}
+}
+@media(max-width:380px){
+  .app-navigation{left:7px;right:7px;padding:7px 4px;gap:2px}
+  .app-navigation .tab{font-size:.54rem}
+}

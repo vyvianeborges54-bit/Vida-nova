@@ -292,3 +292,19 @@ button:focus-visible,.tab:focus-visible{outline:3px solid rgba(139,107,80,.35);o
  .comparison-row{grid-template-columns:1fr 1fr 12px 1fr 42px;font-size:.66rem;padding:10px 8px}
  .evolution-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+
+/* Ajustes de uso no celular: biblioteca, fichas e botões sem corte */
+.saved-plan-card{padding:16px 0}
+.saved-plan-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.saved-plan-actions button{min-height:42px}
+.preset-card .exercise-summary{margin:2px 0 8px;max-height:190px;overflow:auto}
+.preset-card{min-width:0}
+.week-day-row select{min-width:0;width:100%}
+@media(max-width:760px){
+  main{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
+  .view{padding-bottom:24px}
+  .workout-builder,.workout-detail-page{margin-bottom:35px}
+  .plan-actions button,.week-planner-actions button,.saved-plan-actions button{min-height:46px}
+  .app-navigation{bottom:max(8px,env(safe-area-inset-bottom));padding-bottom:max(7px,env(safe-area-inset-bottom));}
+}

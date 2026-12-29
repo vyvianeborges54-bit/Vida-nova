@@ -70,6 +70,7 @@
         <button class="tab nav-body" data-view="body"><span class="nav-icon">⌁</span><span>Evolução</span></button>
         <button class="tab nav-wellbeing" data-view="wellbeing"><span class="nav-icon">♡</span><span>Bem-estar</span></button>
         <button class="tab nav-history" data-view="history"><span class="nav-icon">▤</span><span>Histórico</span></button>
+        <button class="tab nav-profile" data-view="profile"><span class="nav-icon">♡</span><span>Perfil</span></button>
       </nav>
 
       <section id="view-home" class="view">
@@ -209,6 +210,22 @@
           <button type="submit">Salvar bem-estar</button>
         </form>
         <section class="panel wellbeing-history-panel"><div class="panel-heading"><div><p class="eyebrow">ACOMPANHAMENTO</p><h3>Minha semana de bem-estar</h3><p class="muted">Sono, humor, disposição e hidratação dos últimos sete dias.</p></div></div><div id="wellbeing-weekly-history"></div></section>
+      </section>
+
+      <section id="view-profile" class="view hidden">
+        <div class="section-heading"><p class="eyebrow">SEU ESPAÇO</p><h2>Meu perfil</h2><p>Personalize suas metas e seus lembretes.</p></div>
+        <section class="panel profile-custom-panel"><div class="profile-custom-avatar"><div id="profile-avatar-preview"></div><div><h3>Seu personagem</h3><p class="muted">Toque no avatar no topo para escolher entre os personagens 2D.</p><button type="button" class="secondary small" id="open-avatar-picker">Escolher avatar</button></div></div></section>
+        <form id="profile-settings-form" class="panel profile-settings-form">
+          <div class="panel-heading"><div><p class="eyebrow">OBJETIVOS PESSOAIS</p><h3>Minhas metas</h3></div></div>
+          <label>Meu foco principal<select name="focus"><option value="Ganhar massa muscular">Ganhar massa muscular</option><option value="Fortalecer glúteos e pernas">Fortalecer glúteos e pernas</option><option value="Perder gordura e melhorar o condicionamento">Perder gordura e melhorar o condicionamento</option><option value="Manter saúde e constância">Manter saúde e constância</option><option value="Melhorar alimentação e bem-estar">Melhorar alimentação e bem-estar</option></select></label>
+          <label>Meta de treinos por semana<select name="weeklyGoal"><option value="2">2 dias</option><option value="3">3 dias</option><option value="4">4 dias</option><option value="5" selected>5 dias</option><option value="6">6 dias</option></select></label>
+          <label>Uma meta pessoal<textarea name="personalGoal" rows="2" placeholder="Escreva uma meta que deseja alcançar."></textarea></label>
+          <div class="panel-heading"><div><p class="eyebrow">LEMBRETES</p><h3>Horário para se cuidar</h3></div></div>
+          <label class="profile-reminder-toggle"><input type="checkbox" name="reminderEnabled"> Ativar lembrete diário neste aparelho</label>
+          <label>Horário do lembrete<input type="time" name="reminderTime" value="18:00"></label>
+          <p class="tiny muted">O aviso aparece enquanto o Vida Nova estiver aberto neste aparelho. O navegador pode solicitar permissão para notificações.</p>
+          <button type="submit" class="primary">Salvar minhas preferências</button><p id="profile-settings-status" class="tiny muted" aria-live="polite"></p>
+        </form>
       </section>
 
       <section id="view-history" class="view hidden">

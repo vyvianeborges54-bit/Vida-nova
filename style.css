@@ -544,3 +544,19 @@ button:focus-visible,.tab:focus-visible{outline:3px solid rgba(139,107,80,.35);o
 .calendar-day.has-records{border-color:#d7c4ad}
 .calendar-day.is-completed{position:relative}
 @media(max-width:520px){.calendar-month-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.calendar-month-summary article{padding:10px}}
+
+/* Perfil, metas e lembretes */
+.nav-profile{flex:0 0 auto}
+.profile-custom-panel,.profile-settings-form{margin-top:16px}
+.profile-custom-avatar{display:flex;align-items:center;gap:16px}
+#profile-avatar-preview{width:76px;height:82px;display:grid;place-items:center;border-radius:18px;background:#f3ece3;overflow:hidden}
+#profile-avatar-preview svg{width:66px;height:74px}
+.profile-custom-avatar h3{margin:0 0 5px;color:#594635}
+.profile-custom-avatar p{font-size:.78rem;margin:0 0 9px}
+.profile-settings-form{display:grid;gap:13px}
+.profile-settings-form label{display:grid;gap:6px;color:#6f5c4b;font-size:.82rem;font-weight:650}
+.profile-settings-form input:not([type=checkbox]),.profile-settings-form select,.profile-settings-form textarea{width:100%;padding:12px;border:1px solid #e5d9cc;border-radius:11px;background:#fffdf9;color:#594635;font:inherit}
+.profile-settings-form .profile-reminder-toggle{display:flex;align-items:center;gap:9px}
+.profile-settings-form input[type=checkbox]{width:18px;height:18px;accent-color:#829987}
+.profile-settings-form .panel-heading{margin-top:10px}
+@media(max-width:520px){.profile-custom-avatar{align-items:flex-start}.profile-custom-avatar p{max-width:220px}}

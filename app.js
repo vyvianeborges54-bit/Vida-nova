@@ -38,8 +38,20 @@
     button.textContent = "Entrando...";
     message("Conectando à sua conta...");
     try {
-      const { error } = await client.auth.signInWithPassword({ email, password });
-      if (error) message("Não foi possível entrar: " + error.message);
+      let timeoutId;
+      const timeout = new Promise((_, reject) => {
+        timeoutId = setTimeout(() => reject(new Error("O servidor de autenticação não respondeu em 20 segundos.")), 20000);
+      });
+      let result;
+      try {
+        result = await Promise.race([
+          client.auth.signInWithPassword({ email, password }),
+          timeout
+        ]);
+      } finally {
+        clearTimeout(timeoutId);
+      }
+      if (result.error) message("Não foi possível entrar: " + result.error.message);
     } catch (error) {
       message("Falha na conexão. Verifique sua internet e tente novamente. " + (error?.message || ""));
     } finally {

@@ -364,3 +364,16 @@ button:focus-visible,.tab:focus-visible{outline:3px solid rgba(139,107,80,.35);o
 .avatar-options button{padding:7px 0;background:#f4eee6;border:1px solid #eee3d7;border-radius:12px;font-size:1.25rem;box-shadow:none}
 .avatar-options button:hover{background:#e9ddcf;box-shadow:none}
 @media(max-width:760px){.profile-avatar{width:42px;height:42px;font-size:1.35rem}.top-actions{flex-direction:row;align-items:center}.sync-status{max-width:118px;white-space:nowrap}}
+
+
+/* Personagens animados para o avatar do perfil */
+.profile-avatar{animation:avatar-float 3.2s ease-in-out infinite;overflow:visible}
+#avatar-face{display:inline-block;transform-origin:50% 85%;filter:drop-shadow(0 2px 1px rgba(73,49,31,.12));}
+.profile-avatar:hover #avatar-face{animation:avatar-wave .55s ease-in-out}
+@keyframes avatar-float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-4px) rotate(2deg)}}
+@keyframes avatar-wave{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-12deg) scale(1.12)}75%{transform:rotate(12deg) scale(1.12)}}
+.avatar-picker{width:min(270px,calc(100vw - 28px))}
+.avatar-options{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.avatar-options button{min-height:54px;display:grid;place-items:center;font-size:1.8rem;border-radius:15px;transition:transform .18s ease,background .18s ease}
+.avatar-options button:hover{transform:translateY(-3px) scale(1.06)}
+@media(prefers-reduced-motion:reduce){.profile-avatar,.profile-avatar:hover #avatar-face{animation:none}.avatar-options button{transition:none}}

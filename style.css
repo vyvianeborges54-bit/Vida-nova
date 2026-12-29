@@ -479,3 +479,18 @@ button:focus-visible,.tab:focus-visible{outline:3px solid rgba(139,107,80,.35);o
 .progress-set-table>div:first-child{background:#f1e9df;color:#594635}
 .progress-empty{padding:15px;border-radius:12px;background:#faf6f0}
 @media(max-width:600px){.progress-tracker-heading{align-items:stretch;flex-direction:column}.progress-tracker-heading select{max-width:none;width:100%}.progress-stat-grid{grid-template-columns:1fr}.progress-stat-grid article{grid-template-columns:1fr auto;align-items:center}.progress-session summary{gap:7px}.progress-session summary small{margin-left:0;width:100%}.progress-set-table>div{grid-template-columns:.45fr .8fr .8fr 1.35fr;font-size:.68rem;padding:7px 5px}}
+
+/* Histórico semanal de medidas corporais */
+.weekly-evolution-wrap{margin-top:24px;padding-top:20px;border-top:1px solid #eee4d9}
+.weekly-evolution-wrap>.panel-heading{margin-bottom:12px}
+.weekly-evolution-card{padding:15px;margin:10px 0;border:1px solid #eee4d9;border-radius:15px;background:#fffdf9}
+.weekly-evolution-date{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;color:#594635}
+.weekly-evolution-date small{font-size:.72rem;color:#958575}
+.weekly-evolution-values{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}
+.weekly-evolution-values span{display:grid;gap:4px;padding:9px;background:#f5efe7;border-radius:10px}
+.weekly-evolution-values small{font-size:.68rem;color:#887765}
+.weekly-evolution-values b{font-size:.88rem;color:#594635}
+.weekly-evolution-deltas{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.weekly-delta{font-size:.68rem;padding:5px 8px;border-radius:20px;background:#f1e9df;color:#6f5c4b}
+.weekly-delta.changed{color:#54775b}.weekly-delta.unchanged{color:#887765}
+@media(max-width:520px){.weekly-evolution-date{align-items:flex-start;flex-direction:column}.weekly-evolution-values{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -399,3 +399,14 @@ button:focus-visible,.tab:focus-visible{outline:3px solid rgba(139,107,80,.35);o
 #avatar-face svg{animation:avatar-smile 5s ease-in-out infinite}
 @keyframes avatar-smile{0%,90%,100%{transform:translateY(0)}94%{transform:translateY(-2px)}}
 @media(prefers-reduced-motion:reduce){#avatar-face .avatar-eye,#avatar-face svg,.avatar-celebration{animation:none}}
+
+/* Planejamento organizado por semana, dia e grupo muscular */
+.week-day-choice{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.week-day-choice small{font-size:.72rem;color:var(--muted,#82766b);padding-left:3px}
+.week-day-name{font-weight:800;color:var(--text,#493b31)}
+.week-day-row{align-items:center;gap:10px}
+.calendar-day.is-completed{background:#dcecdf!important;border-color:#83b88c!important;color:#285b35!important}
+.calendar-day.is-completed>span{font-weight:900}
+.calendar-day.is-completed .calendar-dots{opacity:.9}
+.calendar-day.is-completed.is-selected{outline:2px solid #4c965d;outline-offset:2px}
+.calendar-day.is-today.is-completed{box-shadow:inset 0 0 0 2px #4c965d}

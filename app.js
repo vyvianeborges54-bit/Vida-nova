@@ -395,6 +395,16 @@
     const cells=[];for(let i=0;i<offset;i++)cells.push('<span class="calendar-empty"></span>');
     for(let d=1;d<=total;d++){const key=localDateKey(new Date(y,m,d)),items=byDay[key]||[],types=[...new Set(items.map(r=>r.kind==="workout_session"?"workout":r.kind))],today=key===localDateKey(new Date()),done=items.some(r=>r.kind==="workout_session"||r.kind==="workout"||r.kind==="wellbeing"&&r.data?.completed);cells.push('<button type="button" class="calendar-day '+(items.length?'has-records ':'')+(done?'is-completed ':'')+(today?'is-today ':'')+(selectedCalendarDate===key?'is-selected':'')+'" data-calendar-date="'+key+'"><span>'+d+'</span><i class="calendar-dots">'+types.map(t=>'<b class="dot-'+(t==="workout"?"workout":t==="food"?"food":t==="body"?"body":"well")+'"></b>').join("")+'</i></button>');}
     grid.innerHTML=cells.join("");
+    const monthRecords=Object.entries(byDay).filter(([key])=>key.startsWith(y+"-"+String(m+1).padStart(2,"0"))).flatMap(([,items])=>items);
+    const workoutDays=[...new Set(monthRecords.filter(r=>r.kind==="workout_session"||r.kind==="workout").map(recordDateKey))].sort();
+    const monthSummary=$("#calendar-month-summary");
+    if(monthSummary){
+      let streak=0,cursor=new Date();cursor.setHours(0,0,0,0);
+      if(!byDay[localDateKey(cursor)]?.some(r=>r.kind==="workout_session"||r.kind==="workout"))cursor.setDate(cursor.getDate()-1);
+      while(streak<366&&byDay[localDateKey(cursor)]?.some(r=>r.kind==="workout_session"||r.kind==="workout")){streak++;cursor.setDate(cursor.getDate()-1);}
+      const activeDays=new Set(monthRecords.map(recordDateKey)).size;
+      monthSummary.innerHTML='<article><small>Dias com registros</small><strong>'+activeDays+'</strong></article><article><small>Treinos no mês</small><strong>'+workoutDays.length+'</strong></article><article><small>Registros no mês</small><strong>'+monthRecords.length+'</strong></article><article><small>Sequência atual</small><strong>'+streak+' dia(s)</strong></article>';
+    }
     grid.querySelectorAll("[data-calendar-date]").forEach(btn=>btn.addEventListener("click",()=>{selectedCalendarDate=btn.dataset.calendarDate;renderCalendar();renderCalendarDay(selectedCalendarDate,byDay[selectedCalendarDate]||[]);}));
     if(selectedCalendarDate){const dayItems=byDay[selectedCalendarDate]||[];renderCalendarDay(selectedCalendarDate,dayItems);}
   }

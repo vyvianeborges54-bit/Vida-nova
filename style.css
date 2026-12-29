@@ -388,3 +388,14 @@ button:focus-visible,.tab:focus-visible{outline:3px solid rgba(139,107,80,.35);o
 .avatar-options button small{font-size:.68rem;color:#6b5140;font-weight:700}
 .profile-avatar{background:#f9e9ef;border-color:#fff;overflow:hidden}
 @media(max-width:760px){.avatar-thumb{width:42px;height:46px}}
+
+/* Interação, expressões e comemoração dos personagens */
+.avatar-options button.selected{outline:2px solid #cf8ca5;background:#f9e4ed}
+#avatar-face .avatar-eye{transform-box:fill-box;transform-origin:center;animation:avatar-blink 4.8s infinite}
+@keyframes avatar-blink{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.12)}}
+.profile-avatar-wrap{position:relative}
+.avatar-celebration{position:absolute;z-index:60;left:50%;top:-20px;transform:translateX(-50%);white-space:nowrap;font-size:1.1rem;pointer-events:none;animation:avatar-pop 1.4s ease-out forwards}
+@keyframes avatar-pop{0%{opacity:0;transform:translate(-50%,12px) scale(.6)}25%{opacity:1;transform:translate(-50%,-8px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-35px) scale(.9)}}
+#avatar-face svg{animation:avatar-smile 5s ease-in-out infinite}
+@keyframes avatar-smile{0%,90%,100%{transform:translateY(0)}94%{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){#avatar-face .avatar-eye,#avatar-face svg,.avatar-celebration{animation:none}}

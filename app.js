@@ -277,6 +277,19 @@
   function renderWeekPlanner(){
     const target=$("#training-weeks"), presets=$("#preset-workouts");if(!target||!presets)return;
     const plans=getPlans(),weeks=getWeeks();
+    const todayHost=$("#today-workout-action");
+    if(todayHost){
+      const todayName=weekdayNames[(new Date().getDay()+6)%7];
+      const week=weeks.slice().sort((a,b)=>Number(b.data.number)-Number(a.data.number))[0];
+      const planId=week?.data?.days?.[todayName],plan=plans.find(p=>p.id===planId);
+      todayHost.innerHTML=plan?'<div class="today-plan-card"><strong>'+escapeHtml(plan.data.name)+'</strong><span>'+escapeHtml(plan.data.focus||"Treino")+' · Semana '+escapeHtml(week.data.number)+'</span><button type="button" id="start-today-workout">Começar meu treino →</button></div>':'<p class="muted">Nenhum treino foi programado para hoje ('+todayName+'). Abra “Minha programação” abaixo para escolher uma ficha para este dia.</p>';
+      if(plan)$("#start-today-workout")?.addEventListener("click",()=>openWorkoutPage(plan.id,week.data.number,todayName));
+    }
+    const historyHost=$("#training-history-summary");
+    if(historyHost){
+      const sessions=records.filter(r=>r.kind==="workout_session").sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,5);
+      historyHost.innerHTML=sessions.length?'<div class="training-history-list">'+sessions.map(r=>'<article><strong>'+escapeHtml(r.data?.plan_name||"Treino")+'</strong><span>'+escapeHtml(r.data?.focus||"")+' · '+new Date(r.created_at).toLocaleDateString("pt-BR")+'</span><small>'+(r.data?.exercises||[]).length+' exercício(s) registrados</small></article>').join("")+'</div>':'<p class="muted">Você ainda não registrou um treino concluído. Quando terminar seu primeiro, ele aparecerá aqui.</p>';
+    }
     $("#week-count").textContent=weeks.length?weeks.length+" semana(s) planejada(s)":"Nenhuma semana criada";
     const weekSelect=$("#workout-week-select");
     if(weekSelect){const previous=weekSelect.value;weekSelect.innerHTML='<option value="">Sem semana definida</option>'+weeks.map(w=>'<option value="'+w.id+'">Semana '+escapeHtml(w.data.number)+'</option>').join("");if(weeks.some(w=>w.id===previous))weekSelect.value=previous;}

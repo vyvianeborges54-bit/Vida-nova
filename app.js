@@ -449,12 +449,28 @@
     const days=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));const key=localKey(d);return {key,label:d.toLocaleDateString("pt-BR",{weekday:"short"}).replace(".",""),value:records.filter(r=>r.kind==="food"&&localKey(r.created_at)===key).reduce((n,r)=>n+(Number(r.data?.calories)||0),0)};});
     host.innerHTML='<div class="kcal-today"><div><small>CONSUMIDO HOJE</small><strong>'+total.toLocaleString("pt-BR")+' <span>kcal</span></strong><small>'+(total<=limit?'Restam '+(limit-total).toLocaleString("pt-BR")+' kcal':'Acima do limite em '+(total-limit).toLocaleString("pt-BR")+' kcal')+'</small></div><div class="kcal-ring" style="--kcal-progress:'+pct+'%"><span>'+Math.round(pct)+'%</span></div></div><div class="kcal-progress"><span style="width:'+pct+'%"></span></div><p class="tiny muted">Limite de acompanhamento configurado: 1.800 kcal por dia.</p><div class="kcal-week-bars">'+days.map(x=>'<div class="kcal-day"><div class="kcal-bar-track"><span style="height:'+Math.min(100,x.value/limit*100)+'%"></span></div><small>'+escapeHtml(x.label)+'</small><b>'+x.value+'</b></div>').join("")+'</div>';
   }
+
+  function renderFoodDetails(){
+    const today=localKey(new Date()), foods=records.filter(r=>r.kind==="food"&&localKey(r.created_at)===today);
+    const totals={calories:0,protein:0,carbs:0,fat:0};
+    foods.forEach(r=>Object.keys(totals).forEach(k=>totals[k]+=Number(r.data?.[k])||0));
+    const macro=$("#food-macro-summary");
+    if(macro)macro.innerHTML='<div class="macro-total-grid">'+[['protein','Proteínas','g'],['carbs','Carboidratos','g'],['fat','Gorduras','g']].map(([k,label,unit])=>'<article><small>'+label+'</small><strong>'+totals[k].toLocaleString("pt-BR",{maximumFractionDigits:1})+' '+unit+'</strong></article>').join("")+'</div><p class="tiny muted">Calorias registradas: '+totals.calories.toLocaleString("pt-BR")+' kcal. Os totais consideram apenas os nutrientes que você informou.</p>';
+    const list=$("#food-today-list");
+    if(list)list.innerHTML=foods.length?foods.slice().reverse().map(r=>'<article class="food-detail-row"><div><strong>'+escapeHtml(r.data?.foodName||"Alimento")+'</strong><small>'+escapeHtml(r.data?.meal||"Refeição")+' · '+escapeHtml(r.data?.grams||"—")+' g</small></div><div class="food-detail-nutrients"><b>'+Number(r.data?.calories||0)+' kcal</b><small>P '+(Number(r.data?.protein)||0)+' g · C '+(Number(r.data?.carbs)||0)+' g · G '+(Number(r.data?.fat)||0)+' g</small></div></article>').join(""):'<p class="muted">Nenhum alimento registrado hoje.</p>';
+    const week=$("#food-week-history");
+    if(week){
+      const days=Array.from({length:7},(_,i)=>{const date=new Date();date.setDate(date.getDate()-(6-i));const key=localKey(date);const day=records.filter(r=>r.kind==="food"&&localKey(r.created_at)===key);return {date,key,count:day.length,kcal:day.reduce((n,r)=>n+(Number(r.data?.calories)||0),0),p:day.reduce((n,r)=>n+(Number(r.data?.protein)||0),0),c:day.reduce((n,r)=>n+(Number(r.data?.carbs)||0),0),f:day.reduce((n,r)=>n+(Number(r.data?.fat)||0),0)};});
+      week.innerHTML='<div class="food-week-grid">'+days.map(d=>'<article><small>'+d.date.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit"}).replace(".","")+'</small><strong>'+d.kcal.toLocaleString("pt-BR")+' kcal</strong><span>'+d.count+' alimento(s)</span><small>P '+d.p.toLocaleString("pt-BR",{maximumFractionDigits:1})+' · C '+d.c.toLocaleString("pt-BR",{maximumFractionDigits:1})+' · G '+d.f.toLocaleString("pt-BR",{maximumFractionDigits:1})+'</small></article>').join("")+'</div>';
+    }
+  }
+
   function renderWater(){
     const host=$("#water-progress");if(!host)return;const today=localKey(new Date()),entries=records.filter(r=>r.kind==="wellbeing"&&localKey(r.created_at)===today&&Number(r.data?.waterMl)>0),ml=entries.reduce((n,r)=>n+Number(r.data.waterMl),0),litres=ml/1000,goal=2000,pct=Math.min(100,ml/goal*100);
     host.innerHTML='<div class="water-dashboard"><div class="water-glass" role="img" aria-label="'+ml+' ml de água de 2.000 ml"><div class="water-fill" style="height:'+pct+'%"></div><span>💧</span></div><div class="water-stats"><small>ÁGUA DE HOJE</small><strong>'+litres.toLocaleString("pt-BR",{maximumFractionDigits:2})+' L</strong><p>'+ml.toLocaleString("pt-BR")+' ml de 2.000 ml</p><div class="water-progress-track"><span style="width:'+pct+'%"></span></div><b>'+(ml>=goal?'Referência diária alcançada! ✨':Math.round(pct)+'% da referência diária')+'</b><small>Faltam '+Math.max(0,goal-ml)+' ml para 2 L.</small></div></div><div class="water-entry-list">'+(entries.length?entries.map(r=>'<span>'+Number(r.data.waterMl)+' ml · '+new Date(r.created_at).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+'</span>').join(""):'<small class="muted">Seus registros de água aparecerão aqui.</small>')+'</div>';
   }
   $("#water-form")?.addEventListener("submit",async e=>{e.preventDefault();if(!client||!currentUser)return toast("Entre na sua conta primeiro.");const ml=Number(new FormData(e.currentTarget).get("waterMl"));if(!ml||ml<1)return toast("Informe quantos ml você bebeu.");const {error}=await client.from("records").insert({user_id:currentUser.id,kind:"wellbeing",data:{waterMl:ml}});if(error)return toast("Não foi possível salvar a água: "+error.message);e.currentTarget.reset();toast(ml+" ml adicionados!");await loadRecords();});
-  const renderDailyPanels=render;render=function(){renderDailyPanels();renderFoodDaily();renderWater();};renderFoodDaily();renderWater();
+  const renderDailyPanels=render;render=function(){renderDailyPanels();renderFoodDaily();renderFoodDetails();renderWater();};renderFoodDaily();renderFoodDetails();renderWater();
   if (client) {
     client.auth.getSession().then(({ data }) => {
       if (data.session?.user) showApp(data.session.user);

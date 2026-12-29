@@ -190,9 +190,9 @@
   function showView(name) {
     const target = $("#view-" + name);
     if (!target) { toast("Esta seção ainda não está disponível. Atualize a página e tente novamente."); return; }
-    $(".view").forEach(v => v.classList.add("hidden"));
+    $$(".view").forEach(v => v.classList.add("hidden"));
     target.classList.remove("hidden");
-    $(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === name));
+    $$(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === name));
     if (name === "history") renderHistory();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }

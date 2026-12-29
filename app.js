@@ -356,6 +356,31 @@
   $("#exercise-muscle-filter")?.addEventListener("change",renderExerciseLibrary);
   renderExerciseLibrary();
 
+
+
+  // Comparativo contínuo de desempenho por exercício, usando somente séries registradas.
+  let selectedProgressExercise="";
+  function renderWorkoutProgress(){
+    const host=$("#workout-progress-tracker");if(!host)return;
+    const sessions=records.filter(r=>r.kind==="workout_session").slice().sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+    const names=[...new Set(sessions.flatMap(s=>(s.data?.exercises||[]).map(e=>e.name).filter(Boolean)))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
+    if(!names.length){host.innerHTML='<div class="progress-empty"><strong>Seu progresso começa no primeiro treino registrado.</strong><p class="muted">Depois de salvar sessões, você poderá escolher um exercício e comparar suas séries, repetições e cargas.</p></div>';return;}
+    if(!names.includes(selectedProgressExercise))selectedProgressExercise=names[0];
+    const chosen=sessions.map(session=>({session,exercise:(session.data?.exercises||[]).find(e=>e.name===selectedProgressExercise)})).filter(x=>x.exercise);
+    const validSets=chosen.flatMap(x=>(x.exercise.sets||[]).filter(set=>set.completed).map(set=>({date:x.session.created_at,reps:Number(set.reps)||0,load:Number(set.load)||0,week:x.session.data?.week,day:x.session.data?.day})));
+    const last=chosen[chosen.length-1],previous=chosen.length>1?chosen[chosen.length-2]:null;
+    const bestLoad=validSets.reduce((max,x)=>Math.max(max,x.load),0),bestReps=validSets.reduce((max,x)=>Math.max(max,x.reps),0);
+    const latestLoad=last?(last.exercise.sets||[]).filter(x=>x.completed&&Number(x.load)>0).reduce((m,x)=>Math.max(m,Number(x.load)),0):0;
+    const priorLoad=previous?(previous.exercise.sets||[]).filter(x=>x.completed&&Number(x.load)>0).reduce((m,x)=>Math.max(m,Number(x.load)),0):0;
+    const delta=latestLoad&&priorLoad?latestLoad-priorLoad:null;
+    host.innerHTML='<div class="progress-tracker-heading"><div><p class="eyebrow">EVOLUÇÃO POR EXERCÍCIO</p><h4>Compare seu desempenho</h4></div><select id="progress-exercise-select" aria-label="Escolher exercício">'+names.map(n=>'<option value="'+escapeHtml(n)+'" '+(n===selectedProgressExercise?'selected':'')+'>'+escapeHtml(n)+'</option>').join("")+'</select></div>'+
+      '<div class="progress-stat-grid"><article><small>Maior carga registrada</small><strong>'+bestLoad.toLocaleString("pt-BR")+' kg</strong></article><article><small>Maior número de repetições</small><strong>'+bestReps.toLocaleString("pt-BR")+'</strong></article><article><small>Sessões com este exercício</small><strong>'+chosen.length+'</strong></article></div>'+
+      (delta===null?'<p class="tiny muted">Registre carga em duas sessões para comparar a evolução da carga máxima de cada treino.</p>':'<p class="progress-delta '+(delta>0?'up':delta<0?'down':'same')+'">Última sessão x anterior: '+(delta>0?'+':'')+delta.toLocaleString("pt-BR")+' kg na maior carga registrada.</p>')+
+      '<div class="progress-session-list">'+chosen.slice().reverse().map(({session,exercise})=>{const sets=exercise.sets||[],done=sets.filter(x=>x.completed),date=new Date(session.created_at).toLocaleDateString("pt-BR");return '<details class="progress-session"><summary><strong>'+date+'</strong><span>'+escapeHtml(session.data?.day||"Treino")+(session.data?.week?' · Semana '+escapeHtml(session.data.week):'')+'</span><small>'+done.length+'/'+sets.length+' séries concluídas</small></summary><div class="progress-set-table"><div><b>Série</b><b>Repetições</b><b>Carga</b><b>Status</b></div>'+sets.map((set,i)=>'<div><span>'+ (i+1)+'</span><span>'+escapeHtml(set.reps||"—")+'</span><span>'+escapeHtml(set.load||"—")+' kg</span><span>'+(set.completed?'Concluída':'Não concluída')+'</span></div>').join("")+'</div>'+(exercise.note?'<p class="tiny muted">'+escapeHtml(exercise.note)+'</p>':'')+'</details>';}).join("")+'</div>';
+    $("#progress-exercise-select")?.addEventListener("change",e=>{selectedProgressExercise=e.target.value;renderWorkoutProgress();});
+  }
+  const renderWithProgress=render;render=function(){renderWithProgress();renderWorkoutProgress();};
+
   // Calendário mensal: marca todos os dias com registros reais da conta.
   let calendarCursor=new Date();calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth(),1);
   let selectedCalendarDate=null;

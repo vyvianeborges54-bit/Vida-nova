@@ -377,3 +377,14 @@ button:focus-visible,.tab:focus-visible{outline:3px solid rgba(139,107,80,.35);o
 .avatar-options button{min-height:54px;display:grid;place-items:center;font-size:1.8rem;border-radius:15px;transition:transform .18s ease,background .18s ease}
 .avatar-options button:hover{transform:translateY(-3px) scale(1.06)}
 @media(prefers-reduced-motion:reduce){.profile-avatar,.profile-avatar:hover #avatar-face{animation:none}.avatar-options button{transition:none}}
+
+
+/* Avatares 2D ilustrados */
+#avatar-face{width:100%;height:100%;display:grid;place-items:center}
+#avatar-face svg{width:100%;height:100%;overflow:visible}
+.avatar-options button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:76px;padding:5px 3px}
+.avatar-thumb{width:48px;height:51px;display:block}
+.avatar-thumb svg{width:100%;height:100%}
+.avatar-options button small{font-size:.68rem;color:#6b5140;font-weight:700}
+.profile-avatar{background:#f9e9ef;border-color:#fff;overflow:hidden}
+@media(max-width:760px){.avatar-thumb{width:42px;height:46px}}

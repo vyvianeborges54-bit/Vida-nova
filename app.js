@@ -418,6 +418,18 @@
     const cards=[];
     metricFields.forEach(([key,label,unit])=>{const valid=entries.filter(r=>r.data?.[key]!==undefined&&r.data[key]!==""&&Number.isFinite(Number(r.data[key])));if(!valid.length)return;const first=Number(valid[0].data[key]),last=Number(valid[valid.length-1].data[key]),diff=last-first,sign=diff>0?"+":"";cards.push({key,label,unit,first,last,diff,firstDate:valid[0].created_at,lastDate:valid[valid.length-1].created_at,count:valid.length});});
     summary.innerHTML=cards.map(x=>'<article class="evolution-stat"><small>'+x.label+'</small><strong>'+x.last.toLocaleString("pt-BR")+" "+x.unit+'</strong><span class="'+(x.diff===0?'unchanged':'changed')+'">'+(x.diff>0?"+":"")+x.diff.toLocaleString("pt-BR",{maximumFractionDigits:1})+" "+x.unit+'</span><small class="muted">'+(x.first!==0?((x.diff>0?"+":"")+(x.diff/x.first*100).toLocaleString("pt-BR",{maximumFractionDigits:1})+"% desde o início"):"Percentual indisponível")+'</small></article>').join("");
+
+    const weeklyHost=$("#weekly-evolution-history");
+    if(weeklyHost){
+      const weeklyRows=entries.slice().reverse().map((entry,index,arr)=>{
+        const prior=arr[index+1];
+        const fields=metricFields.filter(([key])=>entry.data?.[key]!==undefined&&entry.data[key]!==""&&Number.isFinite(Number(entry.data[key])));
+        const date=new Date(entry.created_at);
+        const deltas=fields.map(([key,label,unit])=>{const old=prior?.data?.[key];if(old===undefined||old===""||!Number.isFinite(Number(old)))return "";const diff=Number(entry.data[key])-Number(old);return '<span class="weekly-delta '+(diff===0?'unchanged':'changed')+'">'+label+': '+(diff>0?'+':'')+diff.toLocaleString("pt-BR",{maximumFractionDigits:1})+' '+unit+'</span>';}).filter(Boolean).slice(0,5).join("");
+        return '<article class="weekly-evolution-card"><div class="weekly-evolution-date"><strong>'+date.toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"})+'</strong><small>Registro semanal</small></div><div class="weekly-evolution-values">'+fields.map(([key,label,unit])=>'<span><small>'+label+'</small><b>'+Number(entry.data[key]).toLocaleString("pt-BR",{maximumFractionDigits:1})+' '+unit+'</b></span>').join("")+'</div>'+(deltas?'<div class="weekly-evolution-deltas">'+deltas+'</div>':'<small class="muted">Primeiro registro semanal para comparação.</small>')+(entry.data.notes?'<p class="tiny muted">'+escapeHtml(entry.data.notes)+'</p>':'')+'</article>';
+      });
+      weeklyHost.innerHTML=weeklyRows.length?weeklyRows.join(""):'<p class="muted">Seu histórico semanal aparecerá aqui.</p>';
+    }
     comparison.innerHTML='<div class="comparison-heading"><strong>Comparação detalhada</strong><small>Primeiro × mais recente</small></div><div class="comparison-table">'+cards.map(x=>'<div class="comparison-row"><span>'+x.label+'</span><span>'+x.first.toLocaleString("pt-BR")+' '+x.unit+'</span><span>→</span><strong>'+x.last.toLocaleString("pt-BR")+' '+x.unit+'</strong><em class="'+(x.diff===0?'unchanged':'changed')+'">'+(x.diff>0?"+":"")+x.diff.toLocaleString("pt-BR",{maximumFractionDigits:1})+'</em></div>').join("")+'</div>';
     const weights=entries.filter(r=>r.data?.weight!==undefined&&r.data.weight!==""&&Number.isFinite(Number(r.data.weight)));
     if(weights.length<2){chart.innerHTML='<p class="muted">Registre o peso em pelo menos duas datas para montar o gráfico.</p>';$("#weight-chart-caption").textContent=weights.length?"1 registro":"Aguardando registros";return;}

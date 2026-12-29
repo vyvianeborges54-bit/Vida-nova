@@ -123,7 +123,7 @@
   function renderList(items, target) {
     const el = $(target);
     if (!items.length) { el.innerHTML = '<p class="muted">Nenhum registro ainda. Comece adicionando suas atividades.</p>'; return; }
-    el.innerHTML = items.map(r => `<article class="record"><div class="record-top"><strong>${escapeHtml(labelFor(r))}</strong><small>${new Date(r.created_at).toLocaleString("pt-BR")}</small></div><p>${escapeHtml(detailsFor(r))}</p>${["workout","food","body","wellbeing","workout_session"].includes(r.kind)?'<div class="record-actions"><button type="button" class="secondary small" data-delete-record="'+r.id+'">Excluir registro</button></div>':""}</article>`).join("");
+    el.innerHTML = items.map(r => `<article class="record"><div class="record-top"><strong>${escapeHtml(labelFor(r))}</strong><small>${new Date(r.created_at).toLocaleString("pt-BR")}</small></div><p>${escapeHtml(detailsFor(r))}</p>${["workout","food","body","wellbeing","workout_session"].includes(r.kind)?'<div class="record-actions"><button type="button" class="secondary small" data-delete-record="'+escapeHtml(r.id)+'">Excluir registro</button></div>':""}</article>`).join("");
   }
   // Exclusão de registros individuais, sempre limitada ao usuário autenticado.
   document.addEventListener("click", async e => {

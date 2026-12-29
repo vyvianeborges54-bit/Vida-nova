@@ -351,3 +351,16 @@ button:focus-visible,.tab:focus-visible{outline:3px solid rgba(139,107,80,.35);o
   .app-navigation{left:7px;right:7px;padding:7px 4px;gap:2px}
   .app-navigation .tab{font-size:.54rem}
 }
+
+
+/* Avatar pessoal no cabeçalho */
+.top-actions{position:relative}
+.profile-avatar-wrap{position:relative;flex-shrink:0}
+.profile-avatar{width:48px;height:48px;padding:0;display:grid;place-items:center;border-radius:50%;font-size:1.55rem;background:#f0e7dc;color:#6f523c;border:2px solid #fff;box-shadow:0 5px 16px rgba(76,53,34,.13)}
+.profile-avatar:hover{background:#e8dccd;transform:translateY(-1px)}
+.avatar-picker{position:absolute;right:0;top:calc(100% + 10px);z-index:50;width:220px;padding:14px;border:1px solid #e8ded2;border-radius:18px;background:#fffdf9;box-shadow:0 14px 36px rgba(55,39,25,.18)}
+.avatar-picker>span{display:block;margin-bottom:10px;color:#66513f;font-size:.78rem;font-weight:800}
+.avatar-options{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.avatar-options button{padding:7px 0;background:#f4eee6;border:1px solid #eee3d7;border-radius:12px;font-size:1.25rem;box-shadow:none}
+.avatar-options button:hover{background:#e9ddcf;box-shadow:none}
+@media(max-width:760px){.profile-avatar{width:42px;height:42px;font-size:1.35rem}.top-actions{flex-direction:row;align-items:center}.sync-status{max-width:118px;white-space:nowrap}}

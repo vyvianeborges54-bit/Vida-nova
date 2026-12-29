@@ -46,46 +46,42 @@
     </header>
 
     <main>
-      <section class="welcome panel">
-        <div>
-          <p class="eyebrow">BEM-VINDA DE VOLTA</p>
-          <h2>Um passo de cada vez.</h2>
-          <p class="muted">Registre sua rotina e acompanhe sua evolução com equilíbrio.</p>
+      <section class="dashboard-hero">
+        <div class="hero-copy">
+          <p class="eyebrow">SEU ESPAÇO DE EVOLUÇÃO</p>
+          <h2>Pequenos passos.<br><em>Grandes mudanças.</em></h2>
+          <p>Cuide do seu corpo, respeite seu ritmo e acompanhe cada conquista.</p>
+          <button data-go="workout" class="hero-cta">Começar meu treino <span>↗</span></button>
         </div>
-        <div class="welcome-icon">❀</div>
+        <div class="hero-art" aria-hidden="true"><div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="hero-flower">✳</div><span class="hero-note">SEU TEMPO<br>É AGORA</span></div>
       </section>
 
       <section class="summary-grid">
-        <article class="metric panel"><span>Registros</span><strong id="total-records">0</strong><small>salvos na sua conta</small></article>
-        <article class="metric panel"><span>Treinos</span><strong id="total-workouts">0</strong><small>registrados</small></article>
-        <article class="metric panel"><span>Último peso</span><strong id="latest-weight">—</strong><small>em quilogramas</small></article>
+        <article class="metric panel"><span class="metric-icon">✦</span><span>Registros</span><strong id="total-records">0</strong><small>momentos da sua evolução</small></article>
+        <article class="metric panel"><span class="metric-icon">↗</span><span>Treinos feitos</span><strong id="total-workouts">0</strong><small>cada movimento conta</small></article>
+        <article class="metric panel"><span class="metric-icon">◌</span><span>Último peso</span><strong id="latest-weight">—</strong><small>seu acompanhamento</small></article>
       </section>
 
       <nav class="tabs" aria-label="Seções do aplicativo">
-        <button class="tab active" data-view="home">Início</button>
+        <button class="tab active" data-view="home">Visão geral</button>
         <button class="tab" data-view="workout">Treinos</button>
         <button class="tab" data-view="food">Alimentação</button>
-        <button class="tab" data-view="body">Evolução</button>
+        <button class="tab" data-view="body">Medidas</button>
         <button class="tab" data-view="wellbeing">Bem-estar</button>
         <button class="tab" data-view="history">Histórico</button>
       </nav>
 
       <section id="view-home" class="view">
-        <div class="section-heading"><div><p class="eyebrow">PAINEL</p><h2>Seu dia</h2></div></div>
-        <div class="two-col">
-          <article class="panel">
-            <h3>Comece por aqui</h3>
-            <p class="muted">Escolha uma área para registrar sua rotina. Seus dados serão associados à sua conta.</p>
-            <div class="quick-actions">
-              <button data-go="workout">＋ Registrar treino</button>
-              <button data-go="food" class="secondary">＋ Registrar refeição</button>
-              <button data-go="body" class="secondary">＋ Registrar medidas</button>
-            </div>
-          </article>
-          <article class="panel">
-            <h3>Últimos registros</h3>
-            <div id="recent-list" class="record-list"><p class="muted">Seus registros aparecerão aqui.</p></div>
-          </article>
+        <div class="section-heading"><div><p class="eyebrow">SEU ESPAÇO</p><h2>O que vamos cuidar hoje?</h2><p class="muted">Escolha uma área e registre seu progresso.</p></div></div>
+        <div class="dashboard-actions">
+          <button class="action-tile tile-workout" data-go="workout"><span class="tile-symbol">↗</span><span><strong>Meu treino</strong><small>Exercícios e atividades</small></span><b>→</b></button>
+          <button class="action-tile tile-food" data-go="food"><span class="tile-symbol">◒</span><span><strong>Minha alimentação</strong><small>Refeições e nutrição</small></span><b>→</b></button>
+          <button class="action-tile tile-body" data-go="body"><span class="tile-symbol">⌁</span><span><strong>Minhas medidas</strong><small>Acompanhe sua evolução</small></span><b>→</b></button>
+          <button class="action-tile tile-wellbeing" data-go="wellbeing"><span class="tile-symbol">♡</span><span><strong>Meu bem-estar</strong><small>Sono, humor e disposição</small></span><b>→</b></button>
+        </div>
+        <div class="home-columns">
+          <article class="panel week-panel"><div class="panel-heading"><div><p class="eyebrow">CONSTÂNCIA</p><h3>Sua semana começa aqui</h3></div><span class="heading-flower">✳</span></div><p class="muted">Planeje seus próximos passos sem pressa. Um dia de cada vez.</p><div class="week-days"><button data-go="workout"><b>SEG</b><span>01</span></button><button data-go="workout"><b>TER</b><span>02</span></button><button data-go="workout"><b>QUA</b><span>03</span></button><button data-go="workout"><b>QUI</b><span>04</span></button><button data-go="workout"><b>SEX</b><span>05</span></button><button data-go="workout"><b>SÁB</b><span>06</span></button><button data-go="wellbeing"><b>DOM</b><span>07</span></button></div><small class="muted">Toque em um dia para registrar sua atividade ou descanso.</small></article>
+          <article class="panel recent-panel"><div class="panel-heading"><div><p class="eyebrow">ACOMPANHAMENTO</p><h3>Atividade recente</h3></div><button class="text-button" data-view="history">Ver tudo →</button></div><div id="recent-list" class="record-list"><p class="muted">Seus registros aparecerão aqui.</p></div></article>
         </div>
       </section>
 

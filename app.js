@@ -50,7 +50,25 @@
     message(error ? error.message : "Se o e-mail estiver cadastrado, você receberá um link para redefinir a senha.");
   });
 
-  function paintAvatar(value) { const face=$("#avatar-face"); if(face) face.textContent=value||"🌷"; }
+  const avatarLooks = {
+    girl1:{skin:"#d99b73",hair:"#493027",shirt:"#e98bb0",style:"long"},
+    girl2:{skin:"#9b6044",hair:"#211b1a",shirt:"#a98bd4",style:"curly"},
+    girl3:{skin:"#75452f",hair:"#211716",shirt:"#e6a4b8",style:"coily"},
+    girl4:{skin:"#f0c29b",hair:"#b65c38",shirt:"#e8a0a8",style:"long"},
+    girl5:{skin:"#e2ad87",hair:"#30202c",shirt:"#9bc7bd",style:"bob"},
+    boy1:{skin:"#e2b28d",hair:"#493027",shirt:"#88a9d8",style:"short"},
+    boy2:{skin:"#a86e4e",hair:"#211b1a",shirt:"#a98bd4",style:"curly"},
+    boy3:{skin:"#70442f",hair:"#211716",shirt:"#e6a4b8",style:"coily"}
+  };
+  function avatarSvg(id){
+    const a=avatarLooks[id]||avatarLooks.girl1;
+    const hair=a.style==="long"||a.style==="curly"||a.style==="coily"
+      ? '<path d="M17 39 Q9 8 32 7 Q57 5 49 42 L47 62 Q41 55 39 39 L23 42 Q22 54 16 61Z" fill="'+a.hair+'"/>'
+      : a.style==="bob" ? '<path d="M14 38 Q9 8 32 8 Q55 8 50 40 L47 56 L17 56Z" fill="'+a.hair+'"/>'
+      : '<path d="M15 35 Q13 8 32 8 Q51 8 49 35 L44 25 Q31 17 20 28Z" fill="'+a.hair+'"/>';
+    return '<svg viewBox="0 0 64 72" role="img" aria-label="Personagem 2D"><ellipse cx="32" cy="68" rx="19" ry="3" fill="#6d5140" opacity=".12"/><path d="M12 68 Q13 48 32 48 Q51 48 52 68Z" fill="'+a.shirt+'"/>'+hair+'<ellipse cx="32" cy="34" rx="15" ry="19" fill="'+a.skin+'"/><path d="M18 30 Q18 13 32 13 Q47 13 47 29 Q39 21 31 22 Q24 22 18 30Z" fill="'+a.hair+'"/><circle cx="26" cy="35" r="1.7" fill="#38251f"/><circle cx="38" cy="35" r="1.7" fill="#38251f"/><path d="M28 42 Q32 46 36 42" fill="none" stroke="#9d4f55" stroke-width="1.8" stroke-linecap="round"/><circle cx="22" cy="40" r="2.3" fill="#e98b91" opacity=".55"/><circle cx="42" cy="40" r="2.3" fill="#e98b91" opacity=".55"/><path d="M25 51 L32 57 L39 51" fill="none" stroke="#fff" stroke-width="2" opacity=".9"/></svg>';
+  }
+  function paintAvatar(value) { const face=$("#avatar-face"); if(face) face.innerHTML=avatarSvg(value||"girl1"); }
   async function showApp(user) {
     currentUser = user;
     paintAvatar(user.user_metadata?.avatar || "🌷");

@@ -426,3 +426,7 @@ button:focus-visible,.tab:focus-visible{outline:3px solid rgba(139,107,80,.35);o
 .set-row label{display:grid;place-items:center}
 .session-exercise textarea{width:100%}
 @media(max-width:420px){.set-table-head,.set-row{grid-template-columns:32px minmax(0,1fr) minmax(0,1fr) 38px;gap:5px}.set-table-head{font-size:.62rem}.set-row{padding:6px 4px}}
+
+.food-item-fields{display:grid;gap:8px}
+.water-entry{background:#eef5f3;border:1px solid #d9e9e4;border-radius:14px;padding:14px;margin-bottom:14px}
+.water-entry small{display:block;color:var(--muted);line-height:1.45;margin-top:6px}

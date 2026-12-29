@@ -28,26 +28,58 @@
 
   $("#auth-form").addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (!client) return;
+    if (!client) {
+      message("A conexão de login não foi carregada. Atualize a página e tente novamente.");
+      return;
+    }
     const email = $("#email").value.trim(), password = $("#password").value;
-    const { error } = await client.auth.signInWithPassword({ email, password });
-    if (error) message(error.message);
+    const button = $("#login-btn");
+    button.disabled = true;
+    button.textContent = "Entrando...";
+    message("Conectando à sua conta...");
+    try {
+      const { error } = await client.auth.signInWithPassword({ email, password });
+      if (error) message("Não foi possível entrar: " + error.message);
+    } catch (error) {
+      message("Falha na conexão. Verifique sua internet e tente novamente. " + (error?.message || ""));
+    } finally {
+      button.disabled = false;
+      button.textContent = "Entrar";
+    }
   });
 
   $("#signup-btn").addEventListener("click", async () => {
-    if (!client) return;
+    if (!client) return message("A conexão de login não foi carregada. Atualize a página e tente novamente.");
     const email = $("#email").value.trim(), password = $("#password").value;
     if (!email || password.length < 8) return message("Informe um e-mail válido e uma senha com pelo menos 8 caracteres.");
-    const { error } = await client.auth.signUp({ email, password, options: { emailRedirectTo: location.href } });
-    message(error ? error.message : "Conta criada! Confira seu e-mail para confirmar o cadastro, se a confirmação estiver habilitada.");
+    const button = $("#signup-btn");
+    button.disabled = true;
+    message("Criando sua conta...");
+    try {
+      const { error } = await client.auth.signUp({ email, password, options: { emailRedirectTo: location.href } });
+      message(error ? error.message : "Conta criada! Confira seu e-mail para confirmar o cadastro, se a confirmação estiver habilitada.");
+    } catch (error) {
+      message("Não foi possível criar a conta. Verifique sua internet e tente novamente. " + (error?.message || ""));
+    } finally {
+      button.disabled = false;
+    }
   });
 
   $("#reset-btn").addEventListener("click", async () => {
-    if (!client) return;
+    if (!client) return message("A conexão de login não foi carregada. Atualize a página e tente novamente.");
     const email = $("#email").value.trim();
     if (!email) return message("Digite seu e-mail para receber o link de redefinição.");
-    const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: location.href });
-    message(error ? error.message : "Se o e-mail estiver cadastrado, você receberá um link para redefinir a senha.");
+    const button = $("#reset-btn");
+    button.disabled = true;
+    message("Enviando solicitação...");
+    try {
+      const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: location.href });
+      message(error ? error.message : "Se o e-mail estiver cadastrado, você receberá um link para redefinir a senha.");
+    } catch (error) {
+      message("Não foi possível conectar. Verifique sua internet e tente novamente. " + (error?.message || ""));
+    } finally {
+      button.disabled = false;
+    }
   });
 
   const avatarLooks = {

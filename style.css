@@ -535,3 +535,12 @@ button:focus-visible,.tab:focus-visible{outline:3px solid rgba(139,107,80,.35);o
 .wellbeing-day-values{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
 .wellbeing-day-values span{padding:5px 8px;border-radius:20px;background:#f3ece3;color:#6f5c4b;font-size:.68rem}
 @media(max-width:600px){.wellbeing-week-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.wellbeing-water-bars{gap:5px}.wellbeing-water-day b{font-size:.58rem}.wellbeing-day-list article>div:first-child{flex-direction:column;gap:3px}}
+
+/* Resumo mensal do calendário */
+.calendar-month-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:16px}
+.calendar-month-summary article{display:grid;gap:5px;padding:12px;border-radius:12px;background:#f3ece3}
+.calendar-month-summary small{font-size:.68rem;color:#887765}
+.calendar-month-summary strong{font-size:1.1rem;color:#594635}
+.calendar-day.has-records{border-color:#d7c4ad}
+.calendar-day.is-completed{position:relative}
+@media(max-width:520px){.calendar-month-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.calendar-month-summary article{padding:10px}}

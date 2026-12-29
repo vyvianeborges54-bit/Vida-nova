@@ -513,3 +513,25 @@ button:focus-visible,.tab:focus-visible{outline:3px solid rgba(139,107,80,.35);o
 .food-detail-nutrients{text-align:right}
 .food-detail-nutrients b{font-size:.82rem;color:#78816b}
 @media(max-width:480px){.macro-total-grid{grid-template-columns:1fr}.macro-total-grid article{grid-template-columns:1fr auto;align-items:center}.food-week-grid{grid-template-columns:1fr}.food-detail-row{align-items:flex-start}}
+
+/* Histórico semanal de bem-estar */
+.wellbeing-history-panel{margin-top:18px}
+.wellbeing-week-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.wellbeing-week-stats article{padding:12px;background:#f3ece3;border-radius:12px;display:grid;gap:6px}
+.wellbeing-week-stats small{font-size:.68rem;color:#887765}
+.wellbeing-week-stats strong{font-size:1rem;color:#594635}
+.wellbeing-water-week{margin-top:18px;padding:14px;border-radius:14px;background:#faf6f0}
+.wellbeing-water-bars{height:130px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px;margin-top:12px}
+.wellbeing-water-day{display:grid;grid-template-rows:1fr auto auto;gap:5px;justify-items:center;min-width:0}
+.wellbeing-water-track{height:78px;width:100%;max-width:30px;align-self:end;border-radius:9px;background:#e8ded2;display:flex;align-items:end;overflow:hidden}
+.wellbeing-water-track span{width:100%;border-radius:9px;background:#91aaa0}
+.wellbeing-water-day small{font-size:.63rem;color:#887765}
+.wellbeing-water-day b{font-size:.65rem;color:#594635}
+.wellbeing-day-list{display:grid;gap:8px;margin-top:14px}
+.wellbeing-day-list article{padding:12px;border:1px solid #eee4d9;border-radius:12px;background:#fffdf9}
+.wellbeing-day-list article>div:first-child{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.wellbeing-day-list article>div:first-child strong{font-size:.8rem;color:#594635}
+.wellbeing-day-list article>div:first-child small{font-size:.68rem;color:#958575}
+.wellbeing-day-values{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.wellbeing-day-values span{padding:5px 8px;border-radius:20px;background:#f3ece3;color:#6f5c4b;font-size:.68rem}
+@media(max-width:600px){.wellbeing-week-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.wellbeing-water-bars{gap:5px}.wellbeing-water-day b{font-size:.58rem}.wellbeing-day-list article>div:first-child{flex-direction:column;gap:3px}}

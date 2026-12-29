@@ -321,6 +321,41 @@
   renderWeekPlanner();
 
 
+
+
+  // Biblioteca inicial de exercícios: consulta local, sem depender de imagens externas.
+  const exerciseLibrary=[
+    {name:"Elevação pélvica",muscles:["Glúteos","Posteriores"],equipment:"Banco e barra ou máquina",steps:["Apoie a parte inferior das escápulas no banco e mantenha os pés firmes no chão.","Desça o quadril com controle, sem perder a estabilidade do tronco.","Empurre o chão e eleve o quadril até alinhar tronco e coxas, contraindo os glúteos."],tip:"Evite hiperestender a lombar no topo.",zone:"glutes",pose:"hip"},
+    {name:"Agachamento",muscles:["Quadríceps","Glúteos"],equipment:"Peso corporal, halter ou barra",steps:["Afaste os pés aproximadamente na largura dos ombros.","Flexione quadris e joelhos, mantendo os pés apoiados.","Suba empurrando o chão e mantendo os joelhos alinhados aos pés."],tip:"Use uma amplitude confortável e mantenha o tronco firme.",zone:"legs",pose:"squat"},
+    {name:"Leg press",muscles:["Quadríceps","Glúteos"],equipment:"Máquina leg press",steps:["Apoie as costas e posicione os pés na plataforma.","Desça a plataforma até onde consiga manter o quadril apoiado.","Empurre sem travar bruscamente os joelhos."],tip:"Não deixe a lombar arredondar no final da descida.",zone:"legs",pose:"press"},
+    {name:"Stiff",muscles:["Posteriores","Glúteos"],equipment:"Halteres ou barra",steps:["Fique em pé com os pesos próximos às coxas.","Leve o quadril para trás com joelhos levemente flexionados.","Desça mantendo a coluna neutra e suba contraindo glúteos."],tip:"O movimento começa no quadril; não force a descida.",zone:"backlegs",pose:"hinge"},
+    {name:"Mesa flexora",muscles:["Posteriores"],equipment:"Máquina mesa flexora",steps:["Ajuste o rolo próximo aos tornozelos.","Flexione os joelhos levando os calcanhares em direção aos glúteos.","Retorne devagar sem soltar o peso."],tip:"Evite tirar o quadril do apoio.",zone:"backlegs",pose:"curl"},
+    {name:"Cadeira extensora",muscles:["Quadríceps"],equipment:"Máquina extensora",steps:["Ajuste o encosto e posicione o rolo na parte inferior das pernas.","Estenda os joelhos de forma controlada.","Retorne lentamente à posição inicial."],tip:"Não use impulso para levantar a carga.",zone:"legs",pose:"extend"},
+    {name:"Cadeira abdutora",muscles:["Glúteos"],equipment:"Máquina abdutora",steps:["Sente-se com as costas apoiadas e joelhos junto às almofadas.","Afaste as pernas contra a resistência.","Retorne devagar sem deixar os pesos baterem."],tip:"Mantenha o tronco estável durante o movimento.",zone:"glutes",pose:"abduct"},
+    {name:"Coice no cabo",muscles:["Glúteos"],equipment:"Polia baixa e tornozeleira",steps:["Prenda a tornozeleira e segure no apoio.","Leve a perna para trás sem girar o quadril.","Volte devagar, mantendo o abdômen firme."],tip:"Use carga que permita controlar todo o percurso.",zone:"glutes",pose:"kick"},
+    {name:"Puxada frontal",muscles:["Costas","Bíceps"],equipment:"Polia alta e barra",steps:["Segure a barra um pouco além da largura dos ombros.","Puxe em direção à parte superior do peito, levando os cotovelos para baixo.","Retorne com controle, sem balançar o tronco."],tip:"Não puxe a barra atrás da nuca.",zone:"back",pose:"pull"},
+    {name:"Remada baixa",muscles:["Costas","Bíceps"],equipment:"Máquina ou polia baixa",steps:["Sente-se com o tronco firme e braços estendidos.","Puxe a alça em direção ao abdômen, aproximando as escápulas.","Estenda os braços lentamente."],tip:"Evite embalar o corpo para mover a carga.",zone:"back",pose:"row"},
+    {name:"Supino com halteres",muscles:["Peito","Tríceps","Ombros"],equipment:"Banco e halteres",steps:["Deite no banco com os pés apoiados.","Desça os halteres ao lado do peito com punhos alinhados.","Empurre para cima sem bater os halteres."],tip:"Mantenha as escápulas apoiadas e controle a descida.",zone:"chest",pose:"press"},
+    {name:"Elevação lateral",muscles:["Ombros"],equipment:"Halteres",steps:["Fique em pé com halteres ao lado do corpo.","Eleve os braços lateralmente até próximo da altura dos ombros.","Desça devagar mantendo cotovelos levemente flexionados."],tip:"Evite encolher os ombros ou usar impulso.",zone:"shoulders",pose:"raise"},
+    {name:"Rosca direta",muscles:["Bíceps"],equipment:"Barra ou halteres",steps:["Segure a barra com cotovelos próximos ao tronco.","Flexione os cotovelos levando o peso em direção aos ombros.","Desça lentamente até quase estender os braços."],tip:"Mantenha o tronco parado.",zone:"arms",pose:"curl"},
+    {name:"Tríceps na polia",muscles:["Tríceps"],equipment:"Polia alta e corda ou barra",steps:["Mantenha os cotovelos junto ao corpo.","Estenda os cotovelos empurrando a alça para baixo.","Retorne devagar sem deixar os cotovelos avançarem."],tip:"Movimente o antebraço, mantendo o braço estável.",zone:"arms",pose:"push"}
+  ];
+  function exerciseIllustration(item){
+    const hot=item.zone==="glutes"||item.zone==="backlegs"?"#c98778":item.zone==="legs"?"#c98778":item.zone==="back"?"#8caa91":item.zone==="chest"?"#d7a66e":item.zone==="shoulders"?"#d7a66e":"#b49acb";
+    const back=item.zone==="back"?"#8caa91":"#c8b8a7", torso=item.zone==="chest"?"#d7a66e":"#c8b8a7";
+    return '<svg viewBox="0 0 180 116" role="img" aria-label="Ilustração 2D dos músculos trabalhados em '+escapeHtml(item.name)+'"><path d="M12 101H168" stroke="#e8ded2" stroke-width="2" stroke-linecap="round"/><circle cx="90" cy="17" r="10" fill="#d99b73"/><path d="M79 29 Q90 24 101 29 L108 60 Q90 69 72 60Z" fill="'+(item.zone==="back"?back:torso)+'" stroke="#8c7765" stroke-width="1.4"/><path d="M76 34L57 58L48 79M104 34L123 58L132 79" fill="none" stroke="#d99b73" stroke-width="8" stroke-linecap="round"/><path d="M81 61L72 86L68 101M99 61L108 86L112 101" fill="none" stroke="'+(item.zone==="glutes"||item.zone==="legs"||item.zone==="backlegs"?hot:"#d99b73")+'" stroke-width="11" stroke-linecap="round"/><path d="M77 47Q90 54 103 47" fill="none" stroke="'+(item.zone==="glutes"?hot:"#a78d78")+'" stroke-width="5" stroke-linecap="round"/><path d="M43 79L53 79M127 79L137 79" stroke="#8c7765" stroke-width="3" stroke-linecap="round"/><circle cx="90" cy="17" r="10" fill="none" stroke="#8c7765" stroke-width="1"/><text x="90" y="112" text-anchor="middle" font-size="7" fill="#8c7765">MÚSCULOS EM DESTAQUE</text></svg>';
+  }
+  function renderExerciseLibrary(){
+    const grid=$("#exercise-library-grid");if(!grid)return;
+    const query=($("#exercise-search")?.value||"").trim().toLocaleLowerCase("pt-BR"),muscle=$("#exercise-muscle-filter")?.value||"Todos";
+    const found=exerciseLibrary.filter(x=>(muscle==="Todos"||x.muscles.includes(muscle))&&[x.name,x.equipment,...x.muscles].join(" ").toLocaleLowerCase("pt-BR").includes(query));
+    $("#exercise-library-count").textContent=found.length+" exercício(s) encontrado(s)";
+    grid.innerHTML=found.length?found.map((x,i)=>'<details class="exercise-library-card"><summary><div class="exercise-art">'+exerciseIllustration(x)+'</div><div class="exercise-card-copy"><strong>'+escapeHtml(x.name)+'</strong><span>'+escapeHtml(x.muscles.join(" · "))+'</span><small>'+escapeHtml(x.equipment)+'</small><em>Ver execução ↓</em></div></summary><div class="exercise-instructions"><strong>Como executar</strong><ol>'+x.steps.map(step=>'<li>'+escapeHtml(step)+'</li>').join("")+'</ol><p><b>Dica:</b> '+escapeHtml(x.tip)+'</p></div></details>').join(""):'<p class="muted">Nenhum exercício encontrado. Tente outro nome ou grupo muscular.</p>';
+  }
+  $("#exercise-search")?.addEventListener("input",renderExerciseLibrary);
+  $("#exercise-muscle-filter")?.addEventListener("change",renderExerciseLibrary);
+  renderExerciseLibrary();
+
   // Calendário mensal: marca todos os dias com registros reais da conta.
   let calendarCursor=new Date();calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth(),1);
   let selectedCalendarDate=null;

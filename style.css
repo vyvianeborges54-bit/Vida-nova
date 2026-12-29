@@ -494,3 +494,22 @@ button:focus-visible,.tab:focus-visible{outline:3px solid rgba(139,107,80,.35);o
 .weekly-delta{font-size:.68rem;padding:5px 8px;border-radius:20px;background:#f1e9df;color:#6f5c4b}
 .weekly-delta.changed{color:#54775b}.weekly-delta.unchanged{color:#887765}
 @media(max-width:520px){.weekly-evolution-date{align-items:flex-start;flex-direction:column}.weekly-evolution-values{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Resumo de macronutrientes e histórico alimentar */
+.food-macro-panel,.food-week-history,.food-today-list{margin-top:16px}
+.macro-total-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.macro-total-grid article{padding:15px;border-radius:14px;background:#f3ece3;display:grid;gap:7px}
+.macro-total-grid small{font-size:.75rem;color:#887765}
+.macro-total-grid strong{font-size:1.1rem;color:#594635}
+.food-week-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.food-week-grid article{padding:12px;border:1px solid #eee4d9;border-radius:12px;display:grid;gap:5px;background:#fffdf9}
+.food-week-grid article>small{font-size:.68rem;color:#887765}
+.food-week-grid article>strong{font-size:.95rem;color:#594635}
+.food-week-grid article>span{font-size:.72rem;color:#78816b}
+.food-detail-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #eee4d9}
+.food-detail-row>div{display:grid;gap:4px;min-width:0}
+.food-detail-row strong{font-size:.85rem;color:#594635}
+.food-detail-row small{font-size:.7rem;color:#887765}
+.food-detail-nutrients{text-align:right}
+.food-detail-nutrients b{font-size:.82rem;color:#78816b}
+@media(max-width:480px){.macro-total-grid{grid-template-columns:1fr}.macro-total-grid article{grid-template-columns:1fr auto;align-items:center}.food-week-grid{grid-template-columns:1fr}.food-detail-row{align-items:flex-start}}

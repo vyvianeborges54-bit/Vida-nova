@@ -1,4 +1,4 @@
-const CACHE = "vida-nova-shell-v3";
+const CACHE = "vida-nova-shell-v4";
 const CORE = ["./", "./index.html", "./style.css", "./app.js", "./config.js", "./manifest.webmanifest", "./icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));

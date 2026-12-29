@@ -123,8 +123,24 @@
   function renderList(items, target) {
     const el = $(target);
     if (!items.length) { el.innerHTML = '<p class="muted">Nenhum registro ainda. Comece adicionando suas atividades.</p>'; return; }
-    el.innerHTML = items.map(r => `<article class="record"><div class="record-top"><strong>${escapeHtml(labelFor(r))}</strong><small>${new Date(r.created_at).toLocaleString("pt-BR")}</small></div><p>${escapeHtml(detailsFor(r))}</p></article>`).join("");
+    el.innerHTML = items.map(r => `<article class="record"><div class="record-top"><strong>${escapeHtml(labelFor(r))}</strong><small>${new Date(r.created_at).toLocaleString("pt-BR")}</small></div><p>${escapeHtml(detailsFor(r))}</p>${["workout","food","body","wellbeing","workout_session"].includes(r.kind)?'<div class="record-actions"><button type="button" class="secondary small" data-delete-record="'+r.id+'">Excluir registro</button></div>':""}</article>`).join("");
   }
+  // Exclusão de registros individuais, sempre limitada ao usuário autenticado.
+  document.addEventListener("click", async e => {
+    const btn=e.target.closest("[data-delete-record]");
+    if(!btn)return;
+    if(!client||!currentUser)return toast("Entre na sua conta primeiro.");
+    const recordId=btn.dataset.deleteRecord;
+    const record=records.find(r=>r.id===recordId);
+    if(!record)return;
+    if(!confirm('Excluir este registro de "'+labelFor(record)+'"? Esta ação não pode ser desfeita.'))return;
+    btn.disabled=true;
+    const {error}=await client.from("records").delete().eq("id",recordId).eq("user_id",currentUser.id);
+    if(error){btn.disabled=false;return toast("Não foi possível excluir: "+error.message);}
+    records=records.filter(r=>r.id!==recordId);
+    render();
+    toast("Registro excluído.");
+  });
   function renderHistory() { renderList(records, "#history-list"); }
   function render() {
     $("#total-records").textContent = records.length;

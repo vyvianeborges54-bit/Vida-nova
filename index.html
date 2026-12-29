@@ -124,6 +124,12 @@
             <p class="muted">Adicione uma ficha pronta à sua biblioteca e distribua na semana.</p>
             <div id="preset-workouts" class="preset-grid"></div>
           </div>
+
+          <section class="exercise-library-panel" aria-labelledby="exercise-library-title">
+            <div class="panel-heading"><div><p class="eyebrow">CONSULTA RÁPIDA</p><h3 id="exercise-library-title">Biblioteca de exercícios</h3><p class="muted">Encontre o movimento, veja os músculos trabalhados e confira como executar.</p></div></div>
+            <div class="exercise-library-tools"><input id="exercise-search" type="search" placeholder="Buscar exercício..." aria-label="Buscar exercício"><select id="exercise-muscle-filter" aria-label="Filtrar por grupo muscular"><option value="Todos">Todos os grupos</option><option>Glúteos</option><option>Quadríceps</option><option>Posteriores</option><option>Costas</option><option>Peito</option><option>Ombros</option><option>Bíceps</option><option>Tríceps</option><option>Abdômen</option></select></div>
+            <p id="exercise-library-count" class="tiny muted" aria-live="polite"></p><div id="exercise-library-grid" class="exercise-library-grid"></div>
+          </section>
           <div class="custom-plan-area">
             <div class="panel-heading"><div><p class="eyebrow">CRIAR FICHA</p><h3>Monte seu treino</h3><p class="muted">Adicione exercícios, séries, repetições, carga e descanso.</p></div></div>
             <form id="plan-form">

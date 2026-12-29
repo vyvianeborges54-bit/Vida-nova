@@ -106,38 +106,53 @@
   }));
 
   function labelFor(r) {
-    const d = r.data || {};
-    if (r.kind === "workout") return d.name || d.activity || "Treino";
-    if (r.kind === "food") return d.meal || "Refeição";
-    if (r.kind === "body") return "Medidas corporais";
-    if (r.kind === "wellbeing") return "Bem-estar";
+    const d=r.data||{};
+    if(r.kind==="workout")return d.name||d.activity||"Treino registrado";
+    if(r.kind==="food")return d.meal||"Refeição";
+    if(r.kind==="body")return "Medidas corporais";
+    if(r.kind==="wellbeing")return "Bem-estar";
+    if(r.kind==="plan")return d.name||"Ficha de treino";
+    if(r.kind==="training_week")return "Planejamento semanal";
+    if(r.kind==="workout_session")return d.planName||d.name||"Treino realizado";
     return "Registro";
   }
-  function detailsFor(r) {
-    const d = r.data || {};
-    if (r.kind === "workout") return [d.activity, d.duration ? `${d.duration} min` : "", d.notes].filter(Boolean).join(" · ");
-    if (r.kind === "food") return [d.items, d.calories ? `${d.calories} kcal estimadas` : ""].filter(Boolean).join(" · ");
-    if (r.kind === "body") return Object.entries(d).filter(([k,v]) => k !== "notes" && v).map(([k,v]) => `${k}: ${v}`).join(" · ") + (d.notes ? ` · ${d.notes}` : "");
-    return Object.entries(d).map(([k,v]) => `${k}: ${v}`).join(" · ");
+  function readableValue(v){
+    if(v===null||v===undefined||v==="")return "";
+    if(Array.isArray(v))return v.map(readableValue).filter(Boolean).join(", ");
+    if(typeof v==="object")return Object.entries(v).map(([k,val])=>k+": "+readableValue(val)).filter(Boolean).join(" · ");
+    return String(v);
   }
-  function renderList(items, target) {
-    const el = $(target);
-    if (!items.length) { el.innerHTML = '<p class="muted">Nenhum registro ainda. Comece adicionando suas atividades.</p>'; return; }
-    el.innerHTML = items.map(r => `<article class="record"><div class="record-top"><strong>${escapeHtml(labelFor(r))}</strong><small>${new Date(r.created_at).toLocaleString("pt-BR")}</small></div><p>${escapeHtml(detailsFor(r))}</p>${["workout","food","body","wellbeing","workout_session"].includes(r.kind)?'<div class="record-actions"><button type="button" class="secondary small" data-delete-record="'+escapeHtml(r.id)+'">Excluir registro</button></div>':""}</article>`).join("");
+  function detailsFor(r){
+    const d=r.data||{};
+    if(r.kind==="plan"||r.kind==="workout_session"){
+      const exercises=Array.isArray(d.exercises)?d.exercises.map(x=>[x.name,x.sets?x.sets+" séries":"",x.reps?x.reps+" rep.":"",x.load?x.load+" kg":""].filter(Boolean).join(" — ")).join("; "):"";
+      return [d.focus,exercises,d.notes].filter(Boolean).join(" · ");
+    }
+    if(r.kind==="training_week"){
+      const days=d.days||{};
+      return Object.entries(days).map(([day,plan])=>day+": "+(typeof plan==="string"?plan:readableValue(plan))).join(" · ")||"Semana de treinos";
+    }
+    if(r.kind==="workout")return [d.activity,d.duration?d.duration+" min":"",d.notes].filter(Boolean).join(" · ");
+    if(r.kind==="food")return [d.items,d.calories?d.calories+" kcal estimadas":""].filter(Boolean).join(" · ");
+    return Object.entries(d).filter(([k,v])=>k!=="exercises"&&v!==""&&v!==null&&v!==undefined).map(([k,v])=>k+": "+readableValue(v)).join(" · ");
   }
-  // Exclusão de registros individuais, sempre limitada ao usuário autenticado.
-  document.addEventListener("click", async e => {
+  function renderList(items,target){
+    const el=$(target);
+    if(!items.length){el.innerHTML='<p class="muted">Nenhum registro ainda. Comece adicionando suas atividades.</p>';return;}
+    el.innerHTML=items.map(r=>'<article class="record"><div class="record-top"><strong>'+escapeHtml(labelFor(r))+'</strong><small>'+new Date(r.created_at).toLocaleString("pt-BR")+'</small></div><p>'+escapeHtml(detailsFor(r)||"Sem detalhes adicionais.")+'</p><div class="record-actions"><button type="button" class="secondary small" data-delete-record="'+escapeHtml(r.id)+'">Excluir registro</button></div></article>').join("");
+  }
+  // Permite excluir qualquer tipo de registro do histórico, inclusive fichas e semanas.
+  document.addEventListener("click",async e=>{
     const btn=e.target.closest("[data-delete-record]");
     if(!btn)return;
     if(!client||!currentUser)return toast("Entre na sua conta primeiro.");
-    const recordId=btn.dataset.deleteRecord;
-    const record=records.find(r=>r.id===recordId);
+    const id=btn.dataset.deleteRecord, record=records.find(r=>r.id===id);
     if(!record)return;
-    if(!confirm('Excluir este registro de "'+labelFor(record)+'"? Esta ação não pode ser desfeita.'))return;
+    if(!confirm('Excluir "'+labelFor(record)+'" do histórico? Esta ação não pode ser desfeita.'))return;
     btn.disabled=true;
-    const {error}=await client.from("records").delete().eq("id",recordId).eq("user_id",currentUser.id);
+    const {error}=await client.from("records").delete().eq("id",id).eq("user_id",currentUser.id);
     if(error){btn.disabled=false;return toast("Não foi possível excluir: "+error.message);}
-    records=records.filter(r=>r.id!==recordId);
+    records=records.filter(r=>r.id!==id);
     render();
     toast("Registro excluído.");
   });

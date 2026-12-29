@@ -175,6 +175,41 @@
   $("#timer-reset")?.addEventListener("click",()=>{if(restInterval)clearInterval(restInterval);restInterval=null;restRemaining=90;paintTimer();});
   const renderBase=render;render=function(){renderBase();renderPlans();};renderPlans();paintTimer();
 
+
+  // Semanas, biblioteca de fichas e páginas individuais de execução.
+  const weekdayNames=["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"];
+  const presetData=[
+    {name:"Treino A — Glúteos e posteriores",focus:"Glúteos e posteriores",exercises:[["Elevação pélvica",4,"8–12"],["Stiff",3,"10–12"],["Mesa flexora",3,"10–12"],["Cadeira abdutora",3,"15–20"],["Coice no cabo",3,"12–15"]]},
+    {name:"Treino B — Quadríceps e glúteos",focus:"Quadríceps e glúteos",exercises:[["Agachamento",4,"8–10"],["Leg press",3,"10–12"],["Cadeira extensora",3,"12–15"],["Afundo",3,"10 cada perna"],["Cadeira abdutora",3,"15–20"]]},
+    {name:"Treino C — Superiores",focus:"Superiores",exercises:[["Puxada frontal",3,"10–12"],["Remada baixa",3,"10–12"],["Supino com halteres",3,"10–12"],["Elevação lateral",3,"12–15"],["Tríceps na polia",3,"12–15"]]},
+    {name:"Treino D — Costas e braços",focus:"Costas e bíceps",exercises:[["Remada curvada",3,"8–12"],["Puxada aberta",3,"10–12"],["Rosca direta",3,"10–12"],["Rosca martelo",3,"10–12"],["Face pull",3,"12–15"]]}
+  ];
+  const getPlans=()=>records.filter(r=>r.kind==="plan");
+  const getWeeks=()=>records.filter(r=>r.kind==="training_week").sort((a,b)=>(a.data?.number||0)-(b.data?.number||0));
+  const saveRecordData=async(id,data)=>{const {error}=await client.from("records").update({data}).eq("id",id).eq("user_id",currentUser.id);if(error){toast("Erro ao atualizar: "+error.message);return false;}await loadRecords();return true;};
+  function renderWeekPlanner(){
+    const target=$("#training-weeks"), presets=$("#preset-workouts");if(!target||!presets)return;
+    const plans=getPlans(),weeks=getWeeks();
+    $("#week-count").textContent=weeks.length?weeks.length+" semana(s) planejada(s)":"Nenhuma semana criada";
+    presets.innerHTML=presetData.map((p,i)=>'<article class="preset-card"><strong>'+escapeHtml(p.name)+'</strong><small>'+escapeHtml(p.focus)+' · '+p.exercises.length+' exercícios</small><button type="button" class="secondary small" data-preset="'+i+'">Adicionar à biblioteca</button></article>').join("");
+    presets.querySelectorAll("[data-preset]").forEach(btn=>btn.addEventListener("click",async()=>{const p=presetData[Number(btn.dataset.preset)];if(plans.some(x=>x.data?.name===p.name))return toast("Essa ficha já está na sua biblioteca.");const {error}=await client.from("records").insert({user_id:currentUser.id,kind:"plan",data:{name:p.name,focus:p.focus,exercises:p.exercises.map(x=>({name:x[0],sets:x[1],reps:x[2],load:null}))}});if(error)return toast("Não foi possível adicionar a ficha.");toast("Ficha adicionada à biblioteca!");await loadRecords();}));
+    if(!weeks.length){target.innerHTML='<p class="muted">Crie sua primeira semana e escolha uma ficha para cada dia.</p>';return;}
+    target.innerHTML=weeks.map(w=>'<article class="week-card"><div class="week-card-heading"><strong>Semana '+escapeHtml(w.data.number)+'</strong><small>'+weekdayNames.filter(d=>w.data.days?.[d]).length+' dia(s) planejado(s)</small></div><div class="week-day-grid">'+weekdayNames.map(day=>'<div class="week-day-row"><span>'+day+'</span><select data-week="'+w.id+'" data-day="'+day+'"><option value="">Descanso / sem treino</option>'+plans.map(p=>'<option value="'+p.id+'" '+(w.data.days?.[day]===p.id?'selected':'')+'>'+escapeHtml(p.data?.name||"Ficha")+'</option>').join("")+'</select>'+(w.data.days?.[day]?'<button type="button" class="open-day-button" data-open-plan="'+w.data.days[day]+'" data-week-number="'+w.data.number+'" data-day-name="'+day+'">Abrir treino →</button>':'')+'</div>').join("")+'</div></article>').join("");
+    target.querySelectorAll("select[data-week]").forEach(sel=>sel.addEventListener("change",async()=>{const w=weeks.find(x=>x.id===sel.dataset.week);const days={...(w.data.days||{})};if(sel.value)days[sel.dataset.day]=sel.value;else delete days[sel.dataset.day];await saveRecordData(w.id,{...w.data,days});}));
+    target.querySelectorAll("[data-open-plan]").forEach(btn=>btn.addEventListener("click",()=>openWorkoutPage(btn.dataset.openPlan,btn.dataset.weekNumber,btn.dataset.dayName)));
+  }
+  $("#create-week")?.addEventListener("click",async()=>{if(!client||!currentUser)return toast("Entre na sua conta primeiro.");const number=getWeeks().length+1;const {error}=await client.from("records").insert({user_id:currentUser.id,kind:"training_week",data:{number,days:{}}});if(error)return toast("Não foi possível criar a semana: "+error.message);toast("Semana "+number+" criada!");await loadRecords();});
+  function openWorkoutPage(planId,weekNumber,dayName){
+    const plan=getPlans().find(p=>p.id===planId);if(!plan)return toast("Essa ficha não foi encontrada.");
+    const page=$("#workout-detail-page");page.classList.remove("hidden");$("#view-workout").querySelector(".workout-builder").classList.add("hidden");
+    page.innerHTML='<button type="button" class="secondary small" id="back-to-planner">← Voltar ao planejamento</button><p class="eyebrow" style="margin-top:22px">SEMANA '+escapeHtml(weekNumber)+' · '+escapeHtml(dayName)+'</p><h2>'+escapeHtml(plan.data.name)+'</h2><p class="muted">'+escapeHtml(plan.data.focus||"Treino")+'</p><form id="session-form"><div class="session-exercises">'+(plan.data.exercises||[]).map((x,i)=>'<article class="session-exercise"><div><strong>'+escapeHtml(x.name)+'</strong><small>Planejado: '+escapeHtml(x.sets)+' séries × '+escapeHtml(x.reps)+(x.load?' · '+escapeHtml(x.load)+' kg':'')+'</small></div><div class="form-grid"><div><label>Carga realizada (kg)</label><input type="number" min="0" step="0.5" name="load_'+i+'" placeholder="'+(x.load??"Carga")+'"></div><div><label>Repetições realizadas</label><input name="reps_'+i+'" placeholder="'+escapeHtml(x.reps)+'"></div></div><label>Observação</label><input name="note_'+i+'" placeholder="Como foi este exercício?"></article>').join("")+'</div><label>Observações do treino</label><textarea name="notes" rows="3" placeholder="Disposição, dificuldade, evolução..."></textarea><button type="submit" class="finish-workout">Concluir e salvar treino</button></form>';
+    $("#back-to-planner").addEventListener("click",()=>{page.classList.add("hidden");$("#view-workout").querySelector(".workout-builder").classList.remove("hidden");});
+    $("#session-form").addEventListener("submit",async e=>{e.preventDefault();const fd=new FormData(e.currentTarget);const results=(plan.data.exercises||[]).map((x,i)=>({name:x.name,plannedSets:x.sets,plannedReps:x.reps,load:fd.get("load_"+i)||null,reps:fd.get("reps_"+i)||null,note:fd.get("note_"+i)||""}));const {error}=await client.from("records").insert({user_id:currentUser.id,kind:"workout_session",data:{plan_id:plan.id,plan_name:plan.data.name,week:Number(weekNumber),day:dayName,exercises:results,notes:fd.get("notes")||"",completed:true}});if(error)return toast("Não foi possível salvar: "+error.message);toast("Treino concluído e registrado!");await loadRecords();page.classList.add("hidden");$("#view-workout").querySelector(".workout-builder").classList.remove("hidden");});
+    page.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  const renderWorkoutBase=render;render=function(){renderWorkoutBase();renderWeekPlanner();};
+  renderWeekPlanner();
+
   if (client) {
     client.auth.getSession().then(({ data }) => {
       if (data.session?.user) showApp(data.session.user);

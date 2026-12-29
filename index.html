@@ -101,9 +101,14 @@
             <option value="Musculação">Musculação</option><option>Cardio</option><option>Caminhada</option><option>Mobilidade</option><option>Alongamento</option><option>Corrida</option><option>Funcional</option>
           </select>
           <div class="form-grid">
-            <div><label>Nome do treino</label><input name="name" placeholder="Ex.: Treino de pernas" required></div>
-            <div><label>Duração (minutos)</label><input name="duration" type="number" min="1" placeholder="60"></div>
+            <div><label>Semana</label><select name="week" id="workout-week-select"><option value="">Sem semana definida</option></select></div>
+            <div><label>Dia do treino</label><select name="day" required><option value="">Selecione o dia</option><option>Segunda-feira</option><option>Terça-feira</option><option>Quarta-feira</option><option>Quinta-feira</option><option>Sexta-feira</option><option>Sábado</option><option>Domingo</option></select></div>
           </div>
+          <div class="form-grid">
+            <div><label>Grupo muscular / foco</label><select name="focus" required><option value="">Selecione o foco</option><option>Glúteos</option><option>Posteriores</option><option>Quadríceps</option><option>Glúteos e posteriores</option><option>Quadríceps e glúteos</option><option>Costas</option><option>Peito e ombros</option><option>Braços</option><option>Superiores</option><option>Abdômen</option><option>Cardio</option><option>Mobilidade</option><option>Corpo inteiro</option></select></div>
+            <div><label>Nome do treino</label><input name="name" placeholder="Ex.: Treino A" required></div>
+          </div>
+          <div><label>Duração (minutos)</label><input name="duration" type="number" min="1" placeholder="60"></div>
           <label>Exercícios e observações</label><textarea name="notes" rows="4" placeholder="Exercício, séries, repetições, carga, descanso..."></textarea>
           <button type="submit">Salvar treino</button>
         </form>

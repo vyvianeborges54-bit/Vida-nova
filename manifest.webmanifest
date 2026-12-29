@@ -1,0 +1,14 @@
+{
+  "name": "Vida Nova — Treino e Alimentação",
+  "short_name": "Vida Nova",
+  "description": "Seu espaço pessoal de treino, alimentação e evolução.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4efe8",
+  "theme_color": "#876447",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

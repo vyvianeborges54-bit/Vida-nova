@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eee5d8">
+  <meta name="description" content="Vida Nova — seu espaço de treino, alimentação e evolução.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <title>Vida Nova — Treino e Alimentação</title>
+</head>
+<body>
+  <div id="auth-screen" class="auth-wrap">
+    <section class="auth-card">
+      <div class="brand-mark">VN</div>
+      <p class="eyebrow">SEU ESPAÇO DE EVOLUÇÃO</p>
+      <h1>Vida Nova</h1>
+      <p class="muted">Treino e Alimentação</p>
+      <div id="auth-message" class="notice" role="status">Entre com seu e-mail ou crie sua conta pessoal.</div>
+      <form id="auth-form">
+        <label for="email">E-mail</label>
+        <input id="email" type="email" autocomplete="email" required placeholder="voce@exemplo.com">
+        <label for="password">Senha</label>
+        <input id="password" type="password" autocomplete="current-password" minlength="8" required placeholder="Mínimo de 8 caracteres">
+        <div class="auth-actions">
+          <button type="submit" id="login-btn">Entrar</button>
+          <button type="button" class="secondary" id="signup-btn">Criar conta</button>
+        </div>
+        <button type="button" class="text-button" id="reset-btn">Esqueci minha senha</button>
+      </form>
+      <p class="tiny muted">Sua conta é pessoal. Não compartilhe sua senha.</p>
+    </section>
+  </div>
+
+  <div id="app" class="hidden">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">SEU ESPAÇO DE EVOLUÇÃO</p>
+        <h1>Vida Nova <span>✦</span></h1>
+      </div>
+      <div class="top-actions">
+        <span id="sync-status" class="sync-status">Não conectado</span>
+        <button id="logout-btn" class="secondary small">Sair</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="welcome panel">
+        <div>
+          <p class="eyebrow">BEM-VINDA DE VOLTA</p>
+          <h2>Um passo de cada vez.</h2>
+          <p class="muted">Registre sua rotina e acompanhe sua evolução com equilíbrio.</p>
+        </div>
+        <div class="welcome-icon">❀</div>
+      </section>
+
+      <section class="summary-grid">
+        <article class="metric panel"><span>Registros</span><strong id="total-records">0</strong><small>salvos na sua conta</small></article>
+        <article class="metric panel"><span>Treinos</span><strong id="total-workouts">0</strong><small>registrados</small></article>
+        <article class="metric panel"><span>Último peso</span><strong id="latest-weight">—</strong><small>em quilogramas</small></article>
+      </section>
+
+      <nav class="tabs" aria-label="Seções do aplicativo">
+        <button class="tab active" data-view="home">Início</button>
+        <button class="tab" data-view="workout">Treinos</button>
+        <button class="tab" data-view="food">Alimentação</button>
+        <button class="tab" data-view="body">Evolução</button>
+        <button class="tab" data-view="wellbeing">Bem-estar</button>
+        <button class="tab" data-view="history">Histórico</button>
+      </nav>
+
+      <section id="view-home" class="view">
+        <div class="section-heading"><div><p class="eyebrow">PAINEL</p><h2>Seu dia</h2></div></div>
+        <div class="two-col">
+          <article class="panel">
+            <h3>Comece por aqui</h3>
+            <p class="muted">Escolha uma área para registrar sua rotina. Seus dados serão associados à sua conta.</p>
+            <div class="quick-actions">
+              <button data-go="workout">＋ Registrar treino</button>
+              <button data-go="food" class="secondary">＋ Registrar refeição</button>
+              <button data-go="body" class="secondary">＋ Registrar medidas</button>
+            </div>
+          </article>
+          <article class="panel">
+            <h3>Últimos registros</h3>
+            <div id="recent-list" class="record-list"><p class="muted">Seus registros aparecerão aqui.</p></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="view-workout" class="view hidden">
+        <div class="section-heading"><div><p class="eyebrow">MOVIMENTO</p><h2>Registrar treino</h2></div></div>
+        <form class="panel data-form" data-kind="workout">
+          <label>Tipo de atividade</label>
+          <select name="activity" required>
+            <option value="Musculação">Musculação</option><option>Cardio</option><option>Caminhada</option><option>Mobilidade</option><option>Alongamento</option><option>Corrida</option><option>Funcional</option>
+          </select>
+          <div class="form-grid">
+            <div><label>Nome do treino</label><input name="name" placeholder="Ex.: Treino de pernas" required></div>
+            <div><label>Duração (minutos)</label><input name="duration" type="number" min="1" placeholder="60"></div>
+          </div>
+          <label>Exercícios e observações</label><textarea name="notes" rows="4" placeholder="Exercício, séries, repetições, carga, descanso..."></textarea>
+          <button type="submit">Salvar treino</button>
+        </form>
+      </section>
+
+      <section id="view-food" class="view hidden">
+        <div class="section-heading"><div><p class="eyebrow">NUTRIÇÃO</p><h2>Registrar alimentação</h2></div></div>
+        <form class="panel data-form" data-kind="food">
+          <label>Refeição</label>
+          <select name="meal" required><option>Café da manhã</option><option>Almoço</option><option>Jantar</option><option>Lanche</option></select>
+          <label>Alimentos e quantidades</label><textarea name="items" rows="4" required placeholder="Ex.: arroz 100 g, feijão 1 concha, frango 120 g"></textarea>
+          <div class="form-grid">
+            <div><label>Calorias estimadas (opcional)</label><input name="calories" type="number" min="0" placeholder="Ex.: 450"></div>
+            <div><label>Proteína (g, opcional)</label><input name="protein" type="number" min="0" step="0.1" placeholder="Ex.: 30"></div>
+          </div>
+          <p class="tiny muted">Os valores nutricionais precisam ser conferidos; estimativas não substituem avaliação nutricional.</p>
+          <button type="submit">Salvar refeição</button>
+        </form>
+      </section>
+
+      <section id="view-body" class="view hidden">
+        <div class="section-heading"><div><p class="eyebrow">ACOMPANHAMENTO</p><h2>Evolução física</h2></div></div>
+        <form class="panel data-form" data-kind="body">
+          <div class="form-grid">
+            <div><label>Peso (kg)</label><input name="weight" type="number" min="0" step="0.1" placeholder="59.0"></div>
+            <div><label>Cintura (cm)</label><input name="waist" type="number" min="0" step="0.1"></div>
+            <div><label>Abdômen (cm)</label><input name="abdomen" type="number" min="0" step="0.1"></div>
+            <div><label>Quadril (cm)</label><input name="hip" type="number" min="0" step="0.1"></div>
+            <div><label>Glúteos (cm)</label><input name="glutes" type="number" min="0" step="0.1"></div>
+            <div><label>Coxas (cm)</label><input name="thighs" type="number" min="0" step="0.1"></div>
+            <div><label>Panturrilhas (cm)</label><input name="calves" type="number" min="0" step="0.1"></div>
+            <div><label>Braços (cm)</label><input name="arms" type="number" min="0" step="0.1"></div>
+            <div><label>Gordura corporal (%)</label><input name="bodyFat" type="number" min="0" max="100" step="0.1"></div>
+          </div>
+          <label>Observações</label><textarea name="notes" rows="3" placeholder="Como você está se sentindo?"></textarea>
+          <button type="submit">Salvar medidas</button>
+        </form>
+      </section>
+
+      <section id="view-wellbeing" class="view hidden">
+        <div class="section-heading"><div><p class="eyebrow">RECUPERAÇÃO</p><h2>Bem-estar</h2></div></div>
+        <form class="panel data-form" data-kind="wellbeing">
+          <div class="form-grid">
+            <div><label>Humor</label><select name="mood"><option>Ótimo</option><option>Bom</option><option>Regular</option><option>Baixo</option></select></div>
+            <div><label>Disposição</label><select name="energy"><option>Alta</option><option>Média</option><option>Baixa</option></select></div>
+            <div><label>Horas de sono</label><input name="sleepHours" type="number" min="0" max="24" step="0.5" placeholder="8"></div>
+            <div><label>Qualidade do sono</label><select name="sleepQuality"><option>Boa</option><option>Regular</option><option>Ruim</option></select></div>
+          </div>
+          <label>Observações</label><textarea name="notes" rows="3" placeholder="Descanso, dores, disposição..."></textarea>
+          <button type="submit">Salvar bem-estar</button>
+        </form>
+      </section>
+
+      <section id="view-history" class="view hidden">
+        <div class="section-heading"><div><p class="eyebrow">SEUS DADOS</p><h2>Histórico</h2></div><button id="export-btn" class="secondary small">Exportar backup</button></div>
+        <div id="history-list" class="record-list panel"><p class="muted">Carregando histórico...</p></div>
+      </section>
+    </main>
+    <footer><span>Vida Nova</span><span>Seja constante, respeite seu ritmo.</span></footer>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

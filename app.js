@@ -187,7 +187,8 @@
       return Object.entries(days).map(([day,plan])=>day+": "+(typeof plan==="string"?plan:readableValue(plan))).join(" · ")||"Semana de treinos";
     }
     if(r.kind==="workout")return [d.activity,d.duration?d.duration+" min":"",d.notes].filter(Boolean).join(" · ");
-    if(r.kind==="food")return [d.items,d.calories?d.calories+" kcal estimadas":""].filter(Boolean).join(" · ");
+    if(r.kind==="food")return [d.foodName||d.items,d.grams?d.grams+" g":"",d.calories?d.calories+" kcal":"",d.protein?d.protein+" g proteína":"",d.carbs?d.carbs+" g carboidratos":"",d.fat?d.fat+" g gorduras":""].filter(Boolean).join(" · ");
+    if(r.kind==="wellbeing"&&d.waterMl)return "Água: "+d.waterMl+" ml"+(d.mood?" · Humor: "+d.mood:"");
     return Object.entries(d).filter(([k,v])=>k!=="exercises"&&v!==""&&v!==null&&v!==undefined).map(([k,v])=>k+": "+readableValue(v)).join(" · ");
   }
   function renderList(items,target){
@@ -334,7 +335,10 @@
   // Cálculos baseados nos valores efetivamente informados, sem estimar medidas ausentes.
   const metricFields=[["weight","Peso","kg"],["waist","Cintura","cm"],["abdomen","Abdômen","cm"],["hip","Quadril","cm"],["glutes","Glúteos","cm"],["thighs","Coxas","cm"],["calves","Panturrilhas","cm"],["arms","Braços","cm"],["bodyFat","Gordura corporal","%"]];
   function renderEvolution(){
-    const entries=records.filter(r=>r.kind==="body").slice().sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+    const allEntries=records.filter(r=>r.kind==="body").slice().sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+    const weekKey=date=>{const d=new Date(date);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.toISOString().slice(0,10);};
+    const weeklyMap=new Map();allEntries.forEach(r=>weeklyMap.set(weekKey(r.created_at),r));
+    const entries=[...weeklyMap.values()].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
     const summary=$("#evolution-summary"),comparison=$("#measurement-comparison"),chart=$("#weight-chart");
     if(!summary||!comparison||!chart)return;
     if(!entries.length){summary.innerHTML='<p class="muted">Ainda não há medidas registradas. Adicione seu primeiro registro acima para começar a acompanhar as mudanças.</p>';comparison.innerHTML="";chart.innerHTML='<p class="muted">O gráfico aparecerá após dois registros de peso.</p>';$("#weight-chart-caption").textContent="Aguardando registros";return;}

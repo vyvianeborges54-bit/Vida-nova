@@ -127,7 +127,7 @@
             <div class="panel-heading"><div><p class="eyebrow">PERSONALIZE</p><h3>Criar minha própria ficha</h3></div></div>
             <form id="plan-form">
               <div class="form-grid"><div><label>Nome da ficha</label><input name="planName" required placeholder="Ex.: Inferiores A"></div><div><label>Dia ou foco</label><select name="focus"><option>Glúteos e posteriores</option><option>Quadríceps e glúteos</option><option>Superiores</option><option>Costas e bíceps</option><option>Peito, ombros e tríceps</option><option>Corpo inteiro</option><option>Cardio e mobilidade</option></select></div></div>
-              <div id="exercise-rows"><div class="exercise-row"><div><label>Exercício</label><input name="exercise" required placeholder="Ex.: Agachamento"></div><div><label>Séries</label><input name="sets" type="number" min="1" value="3" required></div><div><label>Repetições</label><input name="reps" placeholder="Ex.: 10–12" required></div><div><label>Carga (kg)</label><input name="load" type="number" min="0" step="0.5" placeholder="Opcional"></div></div></div>
+              <div id="exercise-rows"><div class="exercise-row"><div><label>Exercício</label><input name="exercise" required placeholder="Ex.: Agachamento"></div><div><label>Séries</label><input name="sets" type="number" min="1" value="3" required></div><div><label>Repetições</label><input name="reps" placeholder="Ex.: 10–12" required></div><div><label>Carga (kg)</label><input name="load" type="number" min="0" step="0.5" placeholder="Opcional"></div><div><label>Descanso (s)</label><input name="restSeconds" type="number" min="15" max="600" step="5" value="90"></div></div></div>
               <div class="plan-actions"><button type="button" class="secondary" id="add-exercise">+ Adicionar exercício</button><button type="submit">Salvar ficha</button></div>
             </form>
           </div>
@@ -153,8 +153,9 @@
             </div>
           </div>
           <p class="tiny muted">Registre um alimento por vez. Informe kcal e macros conforme rótulo ou fonte nutricional confiável.</p>
-          <button type="submit">Salvar refeição</button>
+          <button type="submit">Salvar alimento</button>
         </form>
+        <section class="panel food-chart-panel"><div class="panel-heading"><div><p class="eyebrow">ACOMPANHAMENTO DIÁRIO</p><h3>Calorias do dia</h3></div><strong>1.800 kcal</strong></div><div id="food-daily-chart"></div></section>
       </section>
 
       <section id="view-body" class="view hidden">
@@ -184,12 +185,8 @@
 
       <section id="view-wellbeing" class="view hidden">
         <div class="section-heading"><div><p class="eyebrow">RECUPERAÇÃO</p><h2>Bem-estar</h2></div></div>
+        <section class="panel water-panel"><div class="panel-heading"><div><p class="eyebrow">HIDRATAÇÃO</p><h3>Minha água de hoje</h3><p class="muted">Registre cada porção, quantas vezes quiser.</p></div></div><div id="water-progress"></div><form id="water-form" class="water-quick-form"><div><label>Quanto você bebeu agora? (ml)</label><input name="waterMl" type="number" min="1" max="5000" step="1" required placeholder="Ex.: 250"></div><button type="submit">+ Adicionar água</button></form></section>
         <form class="panel data-form" data-kind="wellbeing">
-          <div class="water-entry">
-            <p class="eyebrow">HIDRATAÇÃO</p><label>Água consumida nesta vez (ml)</label>
-            <select name="waterMl"><option value="">Não registrar água agora</option><option value="100">100 ml</option><option value="150">150 ml</option><option value="200">200 ml</option><option value="250">250 ml</option><option value="300">300 ml</option><option value="350">350 ml</option><option value="400">400 ml</option><option value="500">500 ml</option><option value="600">600 ml</option><option value="750">750 ml</option><option value="1000">1.000 ml</option></select>
-            <small>O aplicativo soma as porções registradas no mesmo dia.</small>
-          </div>
           <div class="form-grid">
             <div><label>Humor</label><select name="mood"><option>Ótimo</option><option>Bom</option><option>Regular</option><option>Baixo</option></select></div>
             <div><label>Disposição</label><select name="energy"><option>Alta</option><option>Média</option><option>Baixa</option></select></div>

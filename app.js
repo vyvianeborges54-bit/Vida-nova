@@ -51,7 +51,13 @@
       } finally {
         clearTimeout(timeoutId);
       }
-      if (result.error) message("Não foi possível entrar: " + result.error.message);
+      if (result.error) {
+        message("Não foi possível entrar: " + result.error.message);
+      } else if (result.data?.user && result.data?.session) {
+        await showApp(result.data.user);
+      } else {
+        message("O login foi processado, mas não recebemos uma sessão. Tente novamente.");
+      }
     } catch (error) {
       message("Falha na conexão. Verifique sua internet e tente novamente. " + (error?.message || ""));
     } finally {
@@ -539,9 +545,10 @@
 
   const renderDailyPanels=render;render=function(){renderDailyPanels();renderFoodDaily();renderFoodDetails();renderWater();renderWellbeingHistory();};renderFoodDaily();renderFoodDetails();renderWater();renderWellbeingHistory();
   if (client) {
-    client.auth.getSession().then(({ data }) => {
-      if (data.session?.user) showApp(data.session.user);
-    });
+    client.auth.getSession().then(({ data, error }) => {
+      if (error) message("Não foi possível verificar sua sessão: " + error.message);
+      else if (data.session?.user) showApp(data.session.user);
+    }).catch(error => message("Falha ao verificar a sessão: " + (error?.message || "erro desconhecido")));
     client.auth.onAuthStateChange((_event, session) => {
       if (session?.user) showApp(session.user);
       else if (currentUser) { currentUser = null; records = []; app.classList.add("hidden"); authScreen.classList.remove("hidden"); }

@@ -50,8 +50,10 @@
     message(error ? error.message : "Se o e-mail estiver cadastrado, você receberá um link para redefinir a senha.");
   });
 
+  function paintAvatar(value) { const face=$("#avatar-face"); if(face) face.textContent=value||"🌷"; }
   async function showApp(user) {
     currentUser = user;
+    paintAvatar(user.user_metadata?.avatar || "🌷");
     authScreen.classList.add("hidden"); app.classList.remove("hidden");
     setSync("Conectando...");
     await loadRecords();
@@ -65,6 +67,14 @@
     setSync("Desconectado");
   }
   $("#logout-btn").addEventListener("click", signOut);
+  $("#avatar-button")?.addEventListener("click",()=>$("#avatar-picker").classList.toggle("hidden"));
+  $("#avatar-picker")?.querySelectorAll("[data-avatar]").forEach(btn=>btn.addEventListener("click",async()=>{
+    if(!client||!currentUser)return;
+    const avatar=btn.dataset.avatar;
+    const {data,error}=await client.auth.updateUser({data:{avatar}});
+    if(error)return toast("Não foi possível atualizar o avatar: "+error.message);
+    currentUser=data.user||currentUser;paintAvatar(avatar);$("#avatar-picker").classList.add("hidden");toast("Avatar atualizado!");
+  }));
 
   async function loadRecords() {
     if (!client || !currentUser) return;

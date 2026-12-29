@@ -99,6 +99,18 @@
           <label>Exercícios e observações</label><textarea name="notes" rows="4" placeholder="Exercício, séries, repetições, carga, descanso..."></textarea>
           <button type="submit">Salvar treino</button>
         </form>
+
+        <section class="workout-builder panel">
+          <div class="panel-heading"><div><p class="eyebrow">PLANEJAMENTO</p><h3>Montar meu treino</h3></div><span class="heading-flower">✦</span></div>
+          <p class="muted">Crie uma ficha com exercícios, séries, repetições e carga. Ela ficará salva na sua conta.</p>
+          <form id="plan-form">
+            <div class="form-grid"><div><label>Nome da ficha</label><input name="planName" required placeholder="Ex.: Inferiores A"></div><div><label>Dia ou foco</label><select name="focus"><option>Glúteos e posteriores</option><option>Quadríceps e glúteos</option><option>Superiores</option><option>Costas e bíceps</option><option>Peito, ombros e tríceps</option><option>Corpo inteiro</option><option>Cardio e mobilidade</option></select></div></div>
+            <div id="exercise-rows"><div class="exercise-row"><div><label>Exercício</label><input name="exercise" required placeholder="Ex.: Agachamento"></div><div><label>Séries</label><input name="sets" type="number" min="1" value="3" required></div><div><label>Repetições</label><input name="reps" placeholder="Ex.: 10–12" required></div><div><label>Carga (kg)</label><input name="load" type="number" min="0" step="0.5" placeholder="Opcional"></div></div></div>
+            <div class="plan-actions"><button type="button" class="secondary" id="add-exercise">+ Adicionar exercício</button><button type="submit">Salvar ficha</button></div>
+          </form>
+          <div class="rest-tools"><div><strong>Descanso entre séries</strong><small class="muted">Cronômetro simples</small></div><div class="timer-display" id="rest-display">01:30</div><div class="timer-buttons"><button type="button" class="secondary small" id="timer-start">Iniciar 90s</button><button type="button" class="secondary small" id="timer-reset">Zerar</button></div></div>
+          <div class="saved-plans"><div class="panel-heading"><h3>Minhas fichas salvas</h3></div><div id="saved-plans-list" class="record-list"><p class="muted">Suas fichas aparecerão aqui.</p></div></div>
+        </section>
       </section>
 
       <section id="view-food" class="view hidden">

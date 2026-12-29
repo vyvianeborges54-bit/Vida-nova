@@ -145,6 +145,36 @@
     window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
   }
 
+
+  // Planejador de treinos: fichas privadas salvas na tabela existente.
+  const exerciseRows = $("#exercise-rows");
+  $("#add-exercise")?.addEventListener("click", () => {
+    const row=document.createElement("div"); row.className="exercise-row";
+    row.innerHTML='<div><label>Exercício</label><input name="exercise" required placeholder="Nome do exercício"></div><div><label>Séries</label><input name="sets" type="number" min="1" value="3" required></div><div><label>Repetições</label><input name="reps" required placeholder="Ex.: 8–10"></div><div><label>Carga (kg)</label><input name="load" type="number" min="0" step="0.5" placeholder="Opcional"></div><button type="button" class="remove-exercise" aria-label="Remover exercício">×</button>';
+    exerciseRows.append(row);
+  });
+  exerciseRows?.addEventListener("click",e=>{if(e.target.closest(".remove-exercise")&&exerciseRows.querySelectorAll(".exercise-row").length>1)e.target.closest(".exercise-row").remove();});
+  $("#plan-form")?.addEventListener("submit",async e=>{
+    e.preventDefault(); if(!client||!currentUser)return toast("Entre na sua conta primeiro.");
+    const fd=new FormData(e.currentTarget), names=fd.getAll("exercise"), sets=fd.getAll("sets"), reps=fd.getAll("reps"), loads=fd.getAll("load");
+    const exercises=names.map((name,i)=>({name:String(name).trim(),sets:Number(sets[i]),reps:String(reps[i]).trim(),load:loads[i]?Number(loads[i]):null}));
+    if(!exercises.length||exercises.some(x=>!x.name||!x.reps||!x.sets))return toast("Complete os exercícios da ficha.");
+    const {error}=await client.from("records").insert({user_id:currentUser.id,kind:"plan",data:{name:String(fd.get("planName")).trim(),focus:fd.get("focus"),exercises}});
+    if(error)return toast("Não foi possível salvar: "+error.message);
+    e.currentTarget.reset();exerciseRows.innerHTML="";$("#add-exercise").click();toast("Ficha salva!");await loadRecords();
+  });
+  function renderPlans(){
+    const target=$("#saved-plans-list");if(!target)return;
+    const plans=records.filter(r=>r.kind==="plan");
+    if(!plans.length){target.innerHTML='<p class="muted">Você ainda não salvou nenhuma ficha.</p>';return;}
+    target.innerHTML=plans.map(p=>'<article class="record"><div class="record-top"><strong>'+escapeHtml(p.data?.name||"Ficha de treino")+'</strong><small>'+new Date(p.created_at).toLocaleDateString("pt-BR")+'</small></div><p>'+escapeHtml(p.data?.focus||"")+'</p><ul class="exercise-summary">'+(p.data?.exercises||[]).map(x=>'<li>'+escapeHtml(x.name)+' — '+escapeHtml(x.sets)+' × '+escapeHtml(x.reps)+(x.load?' · '+escapeHtml(x.load)+' kg':'')+'</li>').join("")+'</ul></article>').join("");
+  }
+  let restInterval=null,restRemaining=90;const restDisplay=$("#rest-display");
+  function paintTimer(){if(restDisplay)restDisplay.textContent=String(Math.floor(restRemaining/60)).padStart(2,"0")+":"+String(restRemaining%60).padStart(2,"0");}
+  $("#timer-start")?.addEventListener("click",()=>{if(restInterval)return;if(restRemaining<=0)restRemaining=90;restInterval=setInterval(()=>{restRemaining--;paintTimer();if(restRemaining<=0){clearInterval(restInterval);restInterval=null;toast("Descanso concluído!");}},1000);});
+  $("#timer-reset")?.addEventListener("click",()=>{if(restInterval)clearInterval(restInterval);restInterval=null;restRemaining=90;paintTimer();});
+  const renderBase=render;render=function(){renderBase();renderPlans();};renderPlans();paintTimer();
+
   if (client) {
     client.auth.getSession().then(({ data }) => {
       if (data.session?.user) showApp(data.session.user);

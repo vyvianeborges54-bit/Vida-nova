@@ -210,6 +210,53 @@
   const renderWorkoutBase=render;render=function(){renderWorkoutBase();renderWeekPlanner();};
   renderWeekPlanner();
 
+
+  // Calendário mensal: marca todos os dias com registros reais da conta.
+  let calendarCursor=new Date();calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth(),1);
+  let selectedCalendarDate=null;
+  const localDateKey=d=>{const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");};
+  const recordDateKey=r=>localDateKey(r.created_at);
+  function renderCalendar(){
+    const grid=$("#calendar-grid"),title=$("#calendar-month");if(!grid||!title)return;
+    const y=calendarCursor.getFullYear(),m=calendarCursor.getMonth();
+    title.textContent=new Intl.DateTimeFormat("pt-BR",{month:"long",year:"numeric"}).format(calendarCursor);
+    const first=new Date(y,m,1),offset=(first.getDay()+6)%7,total=new Date(y,m+1,0).getDate();
+    const byDay={};records.filter(r=>!["plan","training_week"].includes(r.kind)).forEach(r=>{const k=recordDateKey(r);(byDay[k]??=[]).push(r);});
+    const cells=[];for(let i=0;i<offset;i++)cells.push('<span class="calendar-empty"></span>');
+    for(let d=1;d<=total;d++){const key=localDateKey(new Date(y,m,d)),items=byDay[key]||[],types=[...new Set(items.map(r=>r.kind==="workout_session"?"workout":r.kind))],today=key===localDateKey(new Date());cells.push('<button type="button" class="calendar-day '+(items.length?'has-records ':'')+(today?'is-today ':'')+(selectedCalendarDate===key?'is-selected':'')+'" data-calendar-date="'+key+'"><span>'+d+'</span><i class="calendar-dots">'+types.map(t=>'<b class="dot-'+(t==="workout"?"workout":t==="food"?"food":t==="body"?"body":"well")+'"></b>').join("")+'</i></button>');}
+    grid.innerHTML=cells.join("");
+    grid.querySelectorAll("[data-calendar-date]").forEach(btn=>btn.addEventListener("click",()=>{selectedCalendarDate=btn.dataset.calendarDate;renderCalendar();renderCalendarDay(selectedCalendarDate,byDay[selectedCalendarDate]||[]);}));
+    if(selectedCalendarDate){const dayItems=byDay[selectedCalendarDate]||[];renderCalendarDay(selectedCalendarDate,dayItems);}
+  }
+  function renderCalendarDay(key,items){
+    const el=$("#calendar-day-detail");if(!el)return;
+    const date=new Date(key+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
+    el.innerHTML='<strong>'+escapeHtml(date)+'</strong>'+(items.length?'<ul>'+items.map(r=>'<li><span class="calendar-kind kind-'+(r.kind==="workout"||r.kind==="workout_session"?"workout":r.kind==="food"?"food":r.kind==="body"?"body":"well")+'"></span><span>'+escapeHtml(labelFor(r))+'</span><small>'+new Date(r.created_at).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+'</small></li>').join("")+'</ul>':'<p class="muted">Nenhum registro neste dia.</p>');
+  }
+  $("#calendar-prev")?.addEventListener("click",()=>{calendarCursor.setMonth(calendarCursor.getMonth()-1);renderCalendar();});
+  $("#calendar-next")?.addEventListener("click",()=>{calendarCursor.setMonth(calendarCursor.getMonth()+1);renderCalendar();});
+  // Cálculos baseados nos valores efetivamente informados, sem estimar medidas ausentes.
+  const metricFields=[["weight","Peso","kg"],["waist","Cintura","cm"],["abdomen","Abdômen","cm"],["hip","Quadril","cm"],["glutes","Glúteos","cm"],["thighs","Coxas","cm"],["calves","Panturrilhas","cm"],["arms","Braços","cm"],["bodyFat","Gordura corporal","%"]];
+  function renderEvolution(){
+    const entries=records.filter(r=>r.kind==="body").slice().sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+    const summary=$("#evolution-summary"),comparison=$("#measurement-comparison"),chart=$("#weight-chart");
+    if(!summary||!comparison||!chart)return;
+    if(!entries.length){summary.innerHTML='<p class="muted">Ainda não há medidas registradas. Adicione seu primeiro registro acima para começar a acompanhar as mudanças.</p>';comparison.innerHTML="";chart.innerHTML='<p class="muted">O gráfico aparecerá após dois registros de peso.</p>';$("#weight-chart-caption").textContent="Aguardando registros";return;}
+    const cards=[];
+    metricFields.forEach(([key,label,unit])=>{const valid=entries.filter(r=>r.data?.[key]!==undefined&&r.data[key]!==""&&Number.isFinite(Number(r.data[key])));if(!valid.length)return;const first=Number(valid[0].data[key]),last=Number(valid[valid.length-1].data[key]),diff=last-first,sign=diff>0?"+":"";cards.push({key,label,unit,first,last,diff,firstDate:valid[0].created_at,lastDate:valid[valid.length-1].created_at,count:valid.length});});
+    summary.innerHTML=cards.map(x=>'<article class="evolution-stat"><small>'+x.label+'</small><strong>'+x.last.toLocaleString("pt-BR")+" "+x.unit+'</strong><span class="'+(x.diff===0?'unchanged':'changed')+'">'+(x.diff>0?"+":"")+x.diff.toLocaleString("pt-BR",{maximumFractionDigits:1})+" "+x.unit+'</span><small class="muted">Desde o primeiro registro</small></article>').join("");
+    comparison.innerHTML='<div class="comparison-heading"><strong>Comparação detalhada</strong><small>Primeiro × mais recente</small></div><div class="comparison-table">'+cards.map(x=>'<div class="comparison-row"><span>'+x.label+'</span><span>'+x.first.toLocaleString("pt-BR")+' '+x.unit+'</span><span>→</span><strong>'+x.last.toLocaleString("pt-BR")+' '+x.unit+'</strong><em class="'+(x.diff===0?'unchanged':'changed')+'">'+(x.diff>0?"+":"")+x.diff.toLocaleString("pt-BR",{maximumFractionDigits:1})+'</em></div>').join("")+'</div>';
+    const weights=entries.filter(r=>r.data?.weight!==undefined&&r.data.weight!==""&&Number.isFinite(Number(r.data.weight)));
+    if(weights.length<2){chart.innerHTML='<p class="muted">Registre o peso em pelo menos duas datas para montar o gráfico.</p>';$("#weight-chart-caption").textContent=weights.length?"1 registro":"Aguardando registros";return;}
+    const vals=weights.map(r=>({v:Number(r.data.weight),date:new Date(r.created_at)})),min=Math.min(...vals.map(x=>x.v)),max=Math.max(...vals.map(x=>x.v)),range=max-min||1,w=560,h=180,pad=24;
+    const pts=vals.map((x,i)=>({x:pad+(vals.length===1?0:i*(w-2*pad)/(vals.length-1)),y:h-pad-((x.v-min)/range)*(h-2*pad),...x}));
+    const poly=pts.map(p=>p.x+","+p.y).join(" ");
+    chart.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Gráfico da evolução do peso"><line x1="'+pad+'" y1="'+(h-pad)+'" x2="'+(w-pad)+'" y2="'+(h-pad)+'" stroke="#e7ddd1" stroke-width="1"/><polyline points="'+poly+'" fill="none" stroke="#8b6b50" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+pts.map(p=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="4.5" fill="#8b6b50"><title>'+p.v+' kg · '+p.date.toLocaleDateString("pt-BR")+'</title></circle>').join("")+'</svg><div class="chart-endpoints"><span>'+vals[0].v.toLocaleString("pt-BR")+' kg · '+vals[0].date.toLocaleDateString("pt-BR")+'</span><span>'+vals[vals.length-1].v.toLocaleString("pt-BR")+' kg · '+vals[vals.length-1].date.toLocaleDateString("pt-BR")+'</span></div>';
+    $("#weight-chart-caption").textContent=weights.length+" registros de peso";
+  }
+  const renderWithCalendar=render;render=function(){renderWithCalendar();renderCalendar();renderEvolution();};
+  renderCalendar();renderEvolution();
+
   if (client) {
     client.auth.getSession().then(({ data }) => {
       if (data.session?.user) showApp(data.session.user);

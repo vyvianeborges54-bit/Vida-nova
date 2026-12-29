@@ -66,12 +66,37 @@
       ? '<path d="M17 39 Q9 8 32 7 Q57 5 49 42 L47 62 Q41 55 39 39 L23 42 Q22 54 16 61Z" fill="'+a.hair+'"/>'
       : a.style==="bob" ? '<path d="M14 38 Q9 8 32 8 Q55 8 50 40 L47 56 L17 56Z" fill="'+a.hair+'"/>'
       : '<path d="M15 35 Q13 8 32 8 Q51 8 49 35 L44 25 Q31 17 20 28Z" fill="'+a.hair+'"/>';
-    return '<svg viewBox="0 0 64 72" role="img" aria-label="Personagem 2D"><ellipse cx="32" cy="68" rx="19" ry="3" fill="#6d5140" opacity=".12"/><path d="M12 68 Q13 48 32 48 Q51 48 52 68Z" fill="'+a.shirt+'"/>'+hair+'<ellipse cx="32" cy="34" rx="15" ry="19" fill="'+a.skin+'"/><path d="M18 30 Q18 13 32 13 Q47 13 47 29 Q39 21 31 22 Q24 22 18 30Z" fill="'+a.hair+'"/><circle cx="26" cy="35" r="1.7" fill="#38251f"/><circle cx="38" cy="35" r="1.7" fill="#38251f"/><path d="M28 42 Q32 46 36 42" fill="none" stroke="#9d4f55" stroke-width="1.8" stroke-linecap="round"/><circle cx="22" cy="40" r="2.3" fill="#e98b91" opacity=".55"/><circle cx="42" cy="40" r="2.3" fill="#e98b91" opacity=".55"/><path d="M25 51 L32 57 L39 51" fill="none" stroke="#fff" stroke-width="2" opacity=".9"/></svg>';
+    return '<svg viewBox="0 0 64 72" role="img" aria-label="Personagem 2D"><ellipse cx="32" cy="68" rx="19" ry="3" fill="#6d5140" opacity=".12"/><path d="M12 68 Q13 48 32 48 Q51 48 52 68Z" fill="'+a.shirt+'"/>'+hair+'<ellipse cx="32" cy="34" rx="15" ry="19" fill="'+a.skin+'"/><path d="M18 30 Q18 13 32 13 Q47 13 47 29 Q39 21 31 22 Q24 22 18 30Z" fill="'+a.hair+'"/><circle class="avatar-eye" cx="26" cy="35" r="1.7" fill="#38251f"/><circle class="avatar-eye" cx="38" cy="35" r="1.7" fill="#38251f"/><path d="M28 42 Q32 46 36 42" fill="none" stroke="#9d4f55" stroke-width="1.8" stroke-linecap="round"/><circle cx="22" cy="40" r="2.3" fill="#e98b91" opacity=".55"/><circle cx="42" cy="40" r="2.3" fill="#e98b91" opacity=".55"/><path d="M25 51 L32 57 L39 51" fill="none" stroke="#fff" stroke-width="2" opacity=".9"/></svg>';
   }
-  function paintAvatar(value) { const face=$("#avatar-face"); if(face) face.innerHTML=avatarSvg(value||"girl1"); }
+  function paintAvatar(value) {
+    const chosen=value||"girl1", face=$("#avatar-face");
+    if(face) face.innerHTML=avatarSvg(chosen);
+    $("#avatar-picker")?.querySelectorAll("[data-avatar]").forEach(btn=>btn.classList.toggle("selected",btn.dataset.avatar===chosen));
+  }
+  function celebrateAvatar(){
+    const wrap=$(".profile-avatar-wrap"); if(!wrap)return;
+    const burst=document.createElement("span"); burst.className="avatar-celebration"; burst.setAttribute("aria-hidden","true");
+    burst.textContent="✨ 💗 ✨"; wrap.appendChild(burst); setTimeout(()=>burst.remove(),1500);
+  }
+  function setupAvatarPicker(){
+    $("#avatar-picker")?.querySelectorAll("[data-character]").forEach(node=>{node.innerHTML=avatarSvg(node.dataset.character);});
+    $("#avatar-picker")?.addEventListener("click",async event=>{
+      const btn=event.target.closest("[data-avatar]"); if(!btn)return;
+      if(!currentUser){toast("Entre na sua conta para salvar seu personagem.");return;}
+      const avatar=btn.dataset.avatar;
+      paintAvatar(avatar);
+      try{localStorage.setItem("vida-nova-avatar-"+currentUser.id,avatar);}catch(_){}
+      $("#avatar-picker").classList.add("hidden"); celebrateAvatar();
+      if(client){
+        const {data,error}=await client.auth.updateUser({data:{avatar}});
+        if(!error){currentUser=data.user||currentUser;toast("Personagem atualizado!");return;}
+        toast("Personagem escolhido neste aparelho. A sincronização da conta falhou; tente novamente mais tarde.");
+      }else toast("Personagem atualizado neste aparelho!");
+    });
+  }
   async function showApp(user) {
     currentUser = user;
-    paintAvatar(user.user_metadata?.avatar || "🌷");
+    let savedAvatar=user.user_metadata?.avatar; try{savedAvatar=savedAvatar||localStorage.getItem("vida-nova-avatar-"+user.id);}catch(_){} paintAvatar(savedAvatar||"girl1");
     authScreen.classList.add("hidden"); app.classList.remove("hidden");
     setSync("Conectando...");
     await loadRecords();
@@ -264,7 +289,7 @@
     const page=$("#workout-detail-page");page.classList.remove("hidden");$("#view-workout").querySelector(".workout-builder").classList.add("hidden");
     page.innerHTML='<button type="button" class="secondary small" id="back-to-planner">← Voltar ao planejamento</button><p class="eyebrow" style="margin-top:22px">SEMANA '+escapeHtml(weekNumber)+' · '+escapeHtml(dayName)+'</p><h2>'+escapeHtml(plan.data.name)+'</h2><p class="muted">'+escapeHtml(plan.data.focus||"Treino")+'</p><form id="session-form"><div class="session-exercises">'+(plan.data.exercises||[]).map((x,i)=>'<article class="session-exercise"><div><strong>'+escapeHtml(x.name)+'</strong><small>Planejado: '+escapeHtml(x.sets)+' séries × '+escapeHtml(x.reps)+(x.load?' · '+escapeHtml(x.load)+' kg':'')+'</small></div><div class="form-grid"><div><label>Carga realizada (kg)</label><input type="number" min="0" step="0.5" name="load_'+i+'" placeholder="'+(x.load??"Carga")+'"></div><div><label>Repetições realizadas</label><input name="reps_'+i+'" placeholder="'+escapeHtml(x.reps)+'"></div></div><label>Observação</label><input name="note_'+i+'" placeholder="Como foi este exercício?"></article>').join("")+'</div><label>Observações do treino</label><textarea name="notes" rows="3" placeholder="Disposição, dificuldade, evolução..."></textarea><button type="submit" class="finish-workout">Concluir e salvar treino</button></form>';
     $("#back-to-planner").addEventListener("click",()=>{page.classList.add("hidden");$("#view-workout").querySelector(".workout-builder").classList.remove("hidden");});
-    $("#session-form").addEventListener("submit",async e=>{e.preventDefault();const fd=new FormData(e.currentTarget);const results=(plan.data.exercises||[]).map((x,i)=>({name:x.name,plannedSets:x.sets,plannedReps:x.reps,load:fd.get("load_"+i)||null,reps:fd.get("reps_"+i)||null,note:fd.get("note_"+i)||""}));const {error}=await client.from("records").insert({user_id:currentUser.id,kind:"workout_session",data:{plan_id:plan.id,plan_name:plan.data.name,week:Number(weekNumber),day:dayName,exercises:results,notes:fd.get("notes")||"",completed:true}});if(error)return toast("Não foi possível salvar: "+error.message);toast("Treino concluído e registrado!");await loadRecords();page.classList.add("hidden");$("#view-workout").querySelector(".workout-builder").classList.remove("hidden");});
+    $("#session-form").addEventListener("submit",async e=>{e.preventDefault();const fd=new FormData(e.currentTarget);const results=(plan.data.exercises||[]).map((x,i)=>({name:x.name,plannedSets:x.sets,plannedReps:x.reps,load:fd.get("load_"+i)||null,reps:fd.get("reps_"+i)||null,note:fd.get("note_"+i)||""}));const {error}=await client.from("records").insert({user_id:currentUser.id,kind:"workout_session",data:{plan_id:plan.id,plan_name:plan.data.name,week:Number(weekNumber),day:dayName,exercises:results,notes:fd.get("notes")||"",completed:true}});if(error)return toast("Não foi possível salvar: "+error.message);toast("Treino concluído e registrado! 🎉");celebrateAvatar();await loadRecords();page.classList.add("hidden");$("#view-workout").querySelector(".workout-builder").classList.remove("hidden");});
     page.scrollIntoView({behavior:"smooth",block:"start"});
   }
   const renderWorkoutBase=render;render=function(){renderWorkoutBase();renderWeekPlanner();};

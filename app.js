@@ -187,15 +187,24 @@
   }
 
 
-  $(".tab").forEach(btn => btn.addEventListener("click", () => showView(btn.dataset.view)));
-  $$("[data-go]").forEach(btn => btn.addEventListener("click", () => showView(btn.dataset.go)));
   function showView(name) {
-    $$(".view").forEach(v => v.classList.add("hidden"));
-    $("#view-" + name).classList.remove("hidden");
-    $$(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === name));
+    const target = $("#view-" + name);
+    if (!target) { toast("Esta seção ainda não está disponível. Atualize a página e tente novamente."); return; }
+    $(".view").forEach(v => v.classList.add("hidden"));
+    target.classList.remove("hidden");
+    $(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === name));
     if (name === "history") renderHistory();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
+  // Navegação delegada: funciona também em botões criados dinamicamente.
+  document.addEventListener("click", event => {
+    const control = event.target.closest(".tab[data-view], [data-go]");
+    if (!control) return;
+    const name = control.dataset.view || control.dataset.go;
+    if (!name) return;
+    event.preventDefault();
+    showView(name);
+  }, true);
 
   $$(".data-form").forEach(form => form.addEventListener("submit", async (e) => {
     e.preventDefault();

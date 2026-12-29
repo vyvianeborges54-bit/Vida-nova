@@ -79,6 +79,13 @@
           <button class="action-tile tile-body" data-go="body"><span class="tile-symbol">⌁</span><span><strong>Minhas medidas</strong><small>Acompanhe sua evolução</small></span><b>→</b></button>
           <button class="action-tile tile-wellbeing" data-go="wellbeing"><span class="tile-symbol">♡</span><span><strong>Meu bem-estar</strong><small>Sono, humor e disposição</small></span><b>→</b></button>
         </div>
+        <section class="panel calendar-panel">
+          <div class="calendar-heading"><div><p class="eyebrow">SUA CONSTÂNCIA</p><h3>Calendário de registros</h3><p class="muted">Os dias são marcados automaticamente quando você registra algo.</p></div><div class="calendar-controls"><button type="button" class="secondary small" id="calendar-prev" aria-label="Mês anterior">‹</button><strong id="calendar-month"></strong><button type="button" class="secondary small" id="calendar-next" aria-label="Próximo mês">›</button></div></div>
+          <div class="calendar-weekdays"><span>SEG</span><span>TER</span><span>QUA</span><span>QUI</span><span>SEX</span><span>SÁB</span><span>DOM</span></div>
+          <div id="calendar-grid" class="calendar-grid"></div>
+          <div class="calendar-legend"><span><i class="dot dot-workout"></i> Treino</span><span><i class="dot dot-food"></i> Alimentação</span><span><i class="dot dot-body"></i> Medidas</span><span><i class="dot dot-well"></i> Bem-estar</span></div>
+          <div id="calendar-day-detail" class="calendar-day-detail"><p class="muted">Selecione um dia para ver seus registros.</p></div>
+        </section>
         <div class="home-columns">
           <article class="panel week-panel"><div class="panel-heading"><div><p class="eyebrow">CONSTÂNCIA</p><h3>Sua semana começa aqui</h3></div><span class="heading-flower">✳</span></div><p class="muted">Planeje seus próximos passos sem pressa. Um dia de cada vez.</p><div class="week-days"><button data-go="workout"><b>SEG</b><span>01</span></button><button data-go="workout"><b>TER</b><span>02</span></button><button data-go="workout"><b>QUA</b><span>03</span></button><button data-go="workout"><b>QUI</b><span>04</span></button><button data-go="workout"><b>SEX</b><span>05</span></button><button data-go="workout"><b>SÁB</b><span>06</span></button><button data-go="wellbeing"><b>DOM</b><span>07</span></button></div><small class="muted">Toque em um dia para registrar sua atividade ou descanso.</small></article>
           <article class="panel recent-panel"><div class="panel-heading"><div><p class="eyebrow">ACOMPANHAMENTO</p><h3>Atividade recente</h3></div><button class="text-button" data-view="history">Ver tudo →</button></div><div id="recent-list" class="record-list"><p class="muted">Seus registros aparecerão aqui.</p></div></article>
@@ -156,6 +163,12 @@
           <label>Observações</label><textarea name="notes" rows="3" placeholder="Como você está se sentindo?"></textarea>
           <button type="submit">Salvar medidas</button>
         </form>
+        <section class="panel evolution-panel">
+          <div class="panel-heading"><div><p class="eyebrow">SEUS RESULTADOS</p><h3>Resumo automático da evolução</h3><p class="muted">Comparação entre o primeiro e o último registro de cada medida.</p></div></div>
+          <div id="evolution-summary" class="evolution-summary"><p class="muted">Registre suas medidas para visualizar sua evolução.</p></div>
+          <div class="evolution-chart-wrap"><div class="chart-title"><strong>Evolução do peso</strong><small id="weight-chart-caption">Aguardando registros</small></div><div id="weight-chart" class="weight-chart"><p class="muted">O gráfico aparecerá após dois registros de peso.</p></div></div>
+          <div id="measurement-comparison" class="measurement-comparison"></div>
+        </section>
       </section>
 
       <section id="view-wellbeing" class="view hidden">
